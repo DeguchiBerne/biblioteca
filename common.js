@@ -62,12 +62,17 @@ async function postar(dados) {
     return resposta;
 }
 
+// Capas encontradas na internet (capas.json: título -> URL). A capa cadastrada na planilha sempre vence.
+let capasDaInternet = {};
+const capaDe = (titulo, capa) => String(capa || '').startsWith('http') ? capa : (capasDaInternet[String(titulo ?? '').trim()] || capa || '');
+
 // Busca a lista de obras. Com cache, mostra a última resposta na hora (aoReceber(lista)) e
 // chama aoReceber de novo só se a resposta nova for diferente. Sem cache, só chama com a resposta nova.
 async function buscarLista(aoReceber, usarCache = true) {
     const CHAVE = 'acervoCache';
     const guardado = usarCache ? localStorage.getItem(CHAVE) : null;
     let mostrou = false;
+    try { capasDaInternet = await (await fetch('capas.json')).json(); } catch (e) { /* sem o arquivo, vale só a planilha */ }
     if (guardado) {
         try { aoReceber(JSON.parse(guardado)); mostrou = true; } catch (e) { localStorage.removeItem(CHAVE); }
     }
