@@ -169,18 +169,7 @@
 
         async function carregarDados() {
     try {
-        const response = await fetch(API_URL, {
-            method: 'GET',
-            redirect: 'follow' // Garante que o fetch siga redirecionamentos do Google Apps Script corretamente
-        });
-
-        if (!response.ok) throw new Error('Erro na resposta do servidor (Status: ' + response.status + ')');
-        
-        let dadosBrutos = await response.json();
-        
-        // Se a resposta vier encapsulada em um objeto { dados: [...] } ou for um array direto
-        let lista = Array.isArray(dadosBrutos) ? dadosBrutos : (dadosBrutos.dados || dadosBrutos.resultado || []);
-        
+      await buscarLista(lista => {
         // Normaliza as chaves do objeto para minúsculas para evitar problemas com "Título" vs "titulo"
         colecao = lista.map(item => {
             let itemNormalizado = {};
@@ -198,7 +187,7 @@
         criarBotoesFiltro(colecao);
         paginaAtual = 0;
         aplicarFiltros(); 
-
+      });
     } catch (error) {
         const loadingEl = document.getElementById('loading');
         if (loadingEl) {

@@ -54,3 +54,28 @@ function obterSenha(motivo) {
 
 // Chamar quando o servidor recusar uma ação, para pedir a senha de novo
 const limparSenha = () => sessionStorage.removeItem('senhaAdmin');
+
+// Busca a lista de obras. Com cache, mostra a última resposta na hora (aoReceber(lista)) e
+// chama aoReceber de novo só se a resposta nova for diferente. Sem cache, só chama com a resposta nova.
+async function buscarLista(aoReceber, usarCache = true) {
+    const CHAVE = 'acervoCache';
+    const guardado = usarCache ? localStorage.getItem(CHAVE) : null;
+    let mostrou = false;
+    if (guardado) {
+        try { aoReceber(JSON.parse(guardado)); mostrou = true; } catch (e) { localStorage.removeItem(CHAVE); }
+    }
+    try {
+        const resposta = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
+        if (!resposta.ok) throw new Error('Erro na resposta do servidor (Status: ' + resposta.status + ')');
+        const bruto = await resposta.json();
+        const lista = Array.isArray(bruto) ? bruto : (bruto.dados || bruto.resultado || []);
+        const texto = JSON.stringify(lista);
+        if (texto !== guardado) {
+            try { localStorage.setItem(CHAVE, texto); } catch (e) { /* cache cheio: segue sem */ }
+            aoReceber(lista);
+        }
+    } catch (erro) {
+        if (!mostrou) throw erro; // com cache na tela, a falha de rede é silenciosa
+        console.warn('Falha ao atualizar; mantendo dados em cache.', erro);
+    }
+}

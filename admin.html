@@ -572,13 +572,9 @@
             });
         }
 
-        async function carregarDados() {
+        async function carregarDados(usarCache = true) {
             try {
-                const response = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-                if (!response.ok) throw new Error('Erro na conexão com a API');
-                let dadosBrutos = await response.json();
-                let lista = Array.isArray(dadosBrutos) ? dadosBrutos : (dadosBrutos.dados || dadosBrutos.resultado || []);
-
+                await buscarLista(lista => {
                 colecao = lista.map(item => {
                     let itemNormalizado = {};
                     for (let chave in item) {
@@ -593,6 +589,7 @@
                 atualizarMetricas(colecao);
                 gerarPaineisFiltros(colecao);
                 aplicarFiltros();
+                }, usarCache);
             } catch (error) {
                 document.getElementById('loading').innerText = 'Erro ao carregar dados do acervo.';
                 console.error(error);
@@ -938,7 +935,7 @@
             titulosSelecionadosLote.clear();
             atualizarContadorLote();
             document.getElementById('loteValor').value = '';
-            carregarDados();
+            carregarDados(false);
         }
 
         function ativarRedimensionamentoColunas() {
@@ -1068,7 +1065,7 @@
                 if (resultado.sucesso) {
                     alert(resultado.mensagem || "Salvo com sucesso!");
                     fecharModalForm();
-                    carregarDados();
+                    carregarDados(false);
                 } else {
                     limparSenha();
                     alert("Erro ao salvar: " + (resultado.mensagem || resultado.erro || "Desconhecido"));
@@ -1097,7 +1094,7 @@
                     const resultado = await res.json();
                     if (resultado.sucesso) {
                         alert("Item excluído com sucesso!");
-                        carregarDados();
+                        carregarDados(false);
                     } else {
                         limparSenha();
                         alert("Erro ao excluir: " + (resultado.mensagem || resultado.erro || "Desconhecido"));
