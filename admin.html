@@ -1058,6 +1058,7 @@
             document.getElementById('formIndex').value = "";
             document.getElementById('formPorcentagem').value = "";
             document.getElementById('modalForm').classList.remove('hidden');
+            formInicial = estadoDoForm();
         }
 
         function abrirModalEditar(item) {
@@ -1078,11 +1079,23 @@
             document.getElementById('formCapa').value = item.CAPA || '';
             document.getElementById('formObservacao').value = item.OBSERVACAO || '';
             document.getElementById('modalForm').classList.remove('hidden');
+            formInicial = estadoDoForm();
         }
 
-        function fecharModalForm() {
+        // Estado do formulário para saber se há algo digitado/alterado que seria perdido ao fechar
+        let formInicial = null;
+        const estadoDoForm = () => JSON.stringify([...document.getElementById('bookForm').elements].map(e => e.type === 'file' ? [...e.files].map(f => f.name).join() : e.value));
+        const formAlterado = () => formInicial !== null && estadoDoForm() !== formInicial;
+
+        // forcar=true fecha sem perguntar (usado depois de salvar com sucesso)
+        function fecharModalForm(forcar = false) {
+            if (forcar !== true && formAlterado() && !confirm('Há alterações não salvas. Deseja descartá-las?')) return;
+            formInicial = null;
             document.getElementById('modalForm').classList.add('hidden');
         }
+
+        // Fechar a aba ou recarregar com o formulário alterado também avisa
+        window.addEventListener('beforeunload', e => { if (formAlterado()) e.preventDefault(); });
 
         document.getElementById('formAdquirido').addEventListener('input', atualizarPorcentagemModal);
         document.getElementById('formVolumes').addEventListener('input', atualizarPorcentagemModal);
@@ -1148,7 +1161,7 @@
 
                 if (resultado.sucesso) {
                     alert(resultado.mensagem || "Salvo com sucesso!");
-                    fecharModalForm();
+                    fecharModalForm(true);
                     carregarDados(false);
                 } else {
                     limparSenha();

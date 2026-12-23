@@ -117,7 +117,8 @@ function tornarModalAcessivel(id, fechar, rotulo) {
         }
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('keydown', e => {
-        if (!aberto()) return;
+        // Se outro <dialog> (ex.: senha) está por cima, o Esc e o Tab são dele
+        if (!aberto() || document.querySelector('dialog[open]')) return;
         if (e.key === 'Escape') { fechar(); return; }
         if (e.key !== 'Tab') return;
         const itens = focaveis();
