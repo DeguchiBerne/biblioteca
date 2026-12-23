@@ -150,3 +150,11 @@
     z-index: 3;
 }
 
+
+/* Foco por teclado nas lombadas (mesmo destaque do hover, mais um contorno) */
+.book-spine:focus-visible {
+    outline: 3px solid #fcd34d;
+    outline-offset: 2px;
+    transform: translateY(-8px);
+    z-index: 10;
+}

@@ -122,7 +122,7 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div>
-                        <label class="block text-[11px] text-purple-300 mb-1">Categoria de Destino:</label>
+                        <label for="loteCategoria" class="block text-[11px] text-purple-300 mb-1">Categoria de Destino:</label>
                         <select id="loteCategoria" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-xs text-white focus:outline-none focus:border-purple-500">
                             <option value="ADQUIRIDO">ADQUIRIDO</option>
                             <option value="FALTANTE">FALTANTE</option>
@@ -131,7 +131,7 @@
                         </select>
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-[11px] text-purple-300 mb-1">Nova Informação / Dado a Aplicar:</label>
+                        <label for="loteValor" class="block text-[11px] text-purple-300 mb-1">Nova Informação / Dado a Aplicar:</label>
                         <input type="text" id="loteValor" placeholder="Digite a informação para os títulos selecionados..." class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-xs text-white focus:outline-none focus:border-purple-500">
                     </div>
                     <div class="flex items-end">
@@ -143,13 +143,13 @@
             <!-- Barra de Busca Global e Paginação -->
             <div class="flex flex-col lg:flex-row gap-3 mb-4 items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-purple-900/40">
                 <div class="w-full lg:w-96">
-                    <input type="text" id="searchInput" placeholder="Buscar estritamente pelo Título da obra..." 
+                    <input type="text" id="searchInput" aria-label="Buscar pelo título" placeholder="Buscar estritamente pelo Título da obra..." 
                         class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-purple-900/60 text-white text-xs focus:outline-none focus:border-purple-500 shadow-inner">
                 </div>
                 <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
                     <div class="flex items-center gap-2 text-xs text-purple-300">
                         <span>Mostrar:</span>
-                        <select id="selectItensPorPagina" onchange="mudarItensPorPagina()" class="bg-slate-950 border border-purple-900/60 rounded px-2 py-1 text-white focus:outline-none focus:border-purple-500">
+                        <select id="selectItensPorPagina" aria-label="Itens por página" onchange="mudarItensPorPagina()" class="bg-slate-950 border border-purple-900/60 rounded px-2 py-1 text-white focus:outline-none focus:border-purple-500">
                             <option value="10">10</option>
                             <option value="20" selected>20</option>
                             <option value="40">40</option>
@@ -204,7 +204,7 @@
                 </div>
 
                 <div class="w-full max-w-md mx-auto mt-2">
-                    <input type="text" id="visitanteSearchInput" placeholder="Pesquisar por título, estilo ou edição..." oninput="filtrarEstanteVisitante()"
+                    <input type="text" id="visitanteSearchInput" aria-label="Pesquisar obras" placeholder="Pesquisar por título, estilo ou edição..." oninput="filtrarEstanteVisitante()"
                         class="w-full px-4 py-2.5 rounded-lg bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500 shadow-inner backdrop-blur-sm">
                 </div>
 
@@ -230,64 +230,64 @@
             <form id="bookForm" onsubmit="salvarLivro(event)" class="space-y-3 text-xs">
                 <input type="hidden" id="formIndex">
                 <div>
-                    <label class="block text-purple-300 mb-1">Título *</label>
+                    <label for="formTitulo" class="block text-purple-300 mb-1">Título *</label>
                     <input type="text" id="formTitulo" required class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-purple-300 mb-1">Formato</label>
+                        <label for="formFormato" class="block text-purple-300 mb-1">Formato</label>
                         <input type="text" id="formFormato" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                     <div>
-                        <label class="block text-purple-300 mb-1">Volumes (Totais)</label>
+                        <label for="formVolumes" class="block text-purple-300 mb-1">Volumes (Totais)</label>
                         <input type="text" id="formVolumes" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-purple-300 mb-1">Edição</label>
+                        <label for="formEdicao" class="block text-purple-300 mb-1">Edição</label>
                         <input type="text" id="formEdicao" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                     <div>
-                        <label class="block text-purple-300 mb-1">Ano</label>
+                        <label for="formAno" class="block text-purple-300 mb-1">Ano</label>
                         <input type="text" id="formAno" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                     <div>
-                        <label class="block text-purple-300 mb-1">Custo (R$)</label>
+                        <label for="formCusto" class="block text-purple-300 mb-1">Custo (R$)</label>
                         <input type="text" id="formCusto" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-purple-300 mb-1">Adquirido</label>
+                        <label for="formAdquirido" class="block text-purple-300 mb-1">Adquirido</label>
                         <input type="text" id="formAdquirido" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                     <div>
-                        <label class="block text-purple-300 mb-1">Faltante</label>
+                        <label for="formFaltante" class="block text-purple-300 mb-1">Faltante</label>
                         <input type="text" id="formFaltante" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                     <div>
-                        <label class="block text-purple-300 mb-1">Porcentagem (Auto)</label>
+                        <label for="formPorcentagem" class="block text-purple-300 mb-1">Porcentagem (Auto)</label>
                         <input type="text" id="formPorcentagem" readonly class="w-full px-3 py-2 bg-slate-900 border border-purple-900/40 rounded text-purple-400 cursor-not-allowed">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-purple-300 mb-1">Raridade</label>
+                        <label for="formRaridade" class="block text-purple-300 mb-1">Raridade</label>
                         <input type="text" id="formRaridade" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                     <div>
-                        <label class="block text-purple-300 mb-1">Estilo Literário</label>
+                        <label for="formEstilo" class="block text-purple-300 mb-1">Estilo Literário</label>
                         <input type="text" id="formEstilo" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-purple-300 mb-1">Capa (URL ou Arquivo)</label>
+                    <label for="formArquivoCapa" class="block text-purple-300 mb-1">Capa (URL ou Arquivo)</label>
                     <input type="file" id="formArquivoCapa" accept="image/*" class="w-full text-purple-300 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-purple-700 file:text-white hover:file:bg-purple-600 mb-2">
-                    <input type="url" id="formCapa" placeholder="Ou URL direta..." class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                    <input type="url" id="formCapa" aria-label="Capa: URL direta" placeholder="Ou URL direta..." class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
                 </div>
                 <div>
-                    <label class="block text-purple-300 mb-1">Observação</label>
+                    <label for="formObservacao" class="block text-purple-300 mb-1">Observação</label>
                     <textarea id="formObservacao" rows="2" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500"></textarea>
                 </div>
                 <div class="flex justify-end gap-3 pt-3 border-t border-purple-900/50">
@@ -301,7 +301,7 @@
     <!-- Modal Detalhes Estilo Visitante -->
     <div id="modalDetalhesVisitante" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-2 sm:p-4">
         <div id="modalBoxContainer" class="border-2 rounded-lg max-w-4xl w-full overflow-hidden shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] relative transition-all duration-300 bg-slate-950">
-            <button onclick="fecharModalVisitante()" class="absolute top-3 right-3 text-slate-200 hover:text-white bg-black/50 hover:bg-black/80 rounded-full w-8 h-8 flex items-center justify-center font-bold transition z-30">✕</button>
+            <button type="button" aria-label="Fechar" onclick="fecharModalVisitante()" class="absolute top-3 right-3 text-slate-200 hover:text-white bg-black/50 hover:bg-black/80 rounded-full w-8 h-8 flex items-center justify-center font-bold transition z-30">✕</button>
             <div id="modalConteudoVisitante" class="grid grid-cols-1 md:grid-cols-2 max-h-[90vh] overflow-y-auto relative"></div>
             <div class="hidden md:block absolute top-0 bottom-0 left-1/2 w-6 -ml-3 pointer-events-none bg-gradient-to-r from-black/15 via-black/5 to-black/25 z-20"></div>
         </div>
@@ -461,6 +461,7 @@
                     spine.style.height = `${altFator}px`;
                     spine.style.width = `${larguraCalculada}px`;
 
+                    tornarClicavel(spine, volumesTexto ? `${titulo}, volumes: ${volumesTexto}` : titulo);
                     spine.onclick = () => abrirModalDetalhesVisitante(item, capaUrl, corAleatoriaLombada);
 
                     spine.innerHTML = `
@@ -754,18 +755,18 @@
                 return;
             }
 
-            let html = `<button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''} class="px-2.5 py-1 bg-slate-950 border border-purple-900/60 rounded text-xs text-purple-300 disabled:opacity-40">&larr;</button>`;
+            let html = `<button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''} aria-label="Página anterior" class="px-2.5 py-1 bg-slate-950 border border-purple-900/60 rounded text-xs text-purple-300 disabled:opacity-40">&larr;</button>`;
             
             for (let i = 1; i <= totalPaginas; i++) {
                 if (i === 1 || i === totalPaginas || (i >= paginaAtual - 1 && i <= paginaAtual + 1)) {
                     const ativo = i === paginaAtual;
-                    html += `<button onclick="mudarPagina(${i})" class="px-2.5 py-1 rounded text-xs font-semibold ${ativo ? 'bg-purple-700 text-white' : 'bg-slate-950 border border-purple-900/60 text-purple-300'}">${i}</button>`;
+                    html += `<button onclick="mudarPagina(${i})" aria-label="Página ${i}"${i === paginaAtual ? ' aria-current="page"' : ''} class="px-2.5 py-1 rounded text-xs font-semibold ${ativo ? 'bg-purple-700 text-white' : 'bg-slate-950 border border-purple-900/60 text-purple-300'}">${i}</button>`;
                 } else if (i === paginaAtual - 2 || i === paginaAtual + 2) {
                     html += `<span class="px-1 text-purple-400 text-xs">...</span>`;
                 }
             }
 
-            html += `<button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''} class="px-2.5 py-1 bg-slate-950 border border-purple-900/60 rounded text-xs text-purple-300 disabled:opacity-40">&rarr;</button>`;
+            html += `<button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''} aria-label="Próxima página" class="px-2.5 py-1 bg-slate-950 border border-purple-900/60 rounded text-xs text-purple-300 disabled:opacity-40">&rarr;</button>`;
             container.innerHTML = html;
         }
 
@@ -788,10 +789,10 @@
             let htmlCab = `<tr class="bg-slate-950 text-purple-300 border-b border-purple-900/50 uppercase tracking-wider">`;
             colunasAtivas.forEach(chave => {
                 if (chave === 'SELECIONAR') {
-                    htmlCab += `<th class="p-3 text-center" style="width: 45px;"><input type="checkbox" onclick="alternarTodosLote(this)" class="accent-purple-600 cursor-pointer"></th>`;
+                    htmlCab += `<th class="p-3 text-center" style="width: 45px;"><input type="checkbox" aria-label="Selecionar todos desta página" onclick="alternarTodosLote(this)" class="accent-purple-600 cursor-pointer"></th>`;
                 } else {
                     let seta = ordenacaoColuna === chave ? (ordenacaoDirecao === 'asc' ? ' &uarr;' : ' &darr;') : '';
-                    htmlCab += `<th class="p-3 cursor-pointer select-none hover:text-white transition" onclick="ordenarPor('${chave}')">
+                    htmlCab += `<th class="p-3 cursor-pointer select-none hover:text-white transition" tabindex="0" aria-sort="${ordenacaoColuna === chave ? (ordenacaoDirecao === 'asc' ? 'ascending' : 'descending') : 'none'}" onclick="ordenarPor('${chave}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ordenarPor('${chave}')}">
                         ${chave}${seta}
                         <div class="resizer" onclick="event.stopPropagation()"></div>
                     </th>`;
@@ -817,7 +818,7 @@
                 colunasAtivas.forEach(chave => {
                     if (chave === 'SELECIONAR') {
                         htmlCorpo += `<td class="p-3 text-center">
-                            <input type="checkbox" value="${esc(tituloObra)}" onchange="alternarItemLote(this)" class="accent-purple-600 cursor-pointer item-lote" ${isChecked}>
+                            <input type="checkbox" aria-label="Selecionar ${esc(tituloObra)}" value="${esc(tituloObra)}" onchange="alternarItemLote(this)" class="accent-purple-600 cursor-pointer item-lote" ${isChecked}>
                         </td>`;
                     } else if (chave === 'CAPA') {
                         let capaUrl = item.CAPA || itemOrig['CAPA'] || itemOrig['capa'] || '';
@@ -1105,6 +1106,9 @@
                 }
             }
         }
+
+        tornarModalAcessivel('modalForm', fecharModalForm, 'Formulário da obra');
+        tornarModalAcessivel('modalDetalhesVisitante', fecharModalVisitante, 'Detalhes da obra');
 
         document.getElementById('searchInput').addEventListener('input', () => {
             paginaAtual = 1;

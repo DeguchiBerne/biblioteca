@@ -82,3 +82,48 @@ async function buscarLista(aoReceber, usarCache = true) {
 
 // Minúsculas e sem acentos, para busca ("sênhor" encontra "Senhor")
 const normalizar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+// Torna um elemento não-botão (ex.: lombada) acessível: foco por Tab, Enter/Espaço e rótulo
+function tornarClicavel(el, rotulo) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', rotulo);
+    el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+    });
+}
+
+// Modal acessível: role=dialog, foco vai para dentro ao abrir e volta ao gatilho ao fechar,
+// Tab fica preso no modal e Esc fecha. O modal abre/fecha pela classe "hidden" (sem mudar quem abre).
+function tornarModalAcessivel(id, fechar, rotulo) {
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', rotulo);
+    const aberto = () => !modal.classList.contains('hidden');
+    const focaveis = () => [...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+        .filter(e => e.offsetParent !== null);
+    let estavaAberto = false, gatilho = null;
+    new MutationObserver(() => {
+        if (aberto() === estavaAberto) return;
+        estavaAberto = aberto();
+        if (estavaAberto) {
+            gatilho = document.activeElement;
+            (focaveis()[0] || modal).focus();
+        } else if (gatilho) {
+            if (gatilho.isConnected) gatilho.focus();
+            gatilho = null;
+        }
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', e => {
+        if (!aberto()) return;
+        if (e.key === 'Escape') { fechar(); return; }
+        if (e.key !== 'Tab') return;
+        const itens = focaveis();
+        if (!itens.length) return;
+        const primeiro = itens[0], ultimo = itens[itens.length - 1];
+        if (e.shiftKey && (document.activeElement === primeiro || !modal.contains(document.activeElement))) { e.preventDefault(); ultimo.focus(); }
+        else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+    });
+}
