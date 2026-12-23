@@ -65,6 +65,11 @@ async function postar(dados) {
 // Capas encontradas na internet (capas.json: título -> URL). A capa cadastrada na planilha sempre vence.
 let capasDaInternet = {};
 const capaDe = (titulo, capa) => String(capa || '').startsWith('http') ? capa : (capasDaInternet[String(titulo ?? '').trim()] || capa || '');
+// Foto enviada pelo painel fica no Drive; qualquer outro endereço é imagem da internet.
+const ehFotoReal = url => /^https:\/\/(lh\d+\.googleusercontent|drive\.google)\.com\//.test(url);
+const seloCapa = url => !String(url || '').startsWith('http') ? '' : ehFotoReal(url)
+    ? '<span class="absolute top-0 inset-x-0 rounded-t bg-emerald-800/90 text-white text-[11px] font-bold text-center py-1">Foto real do meu exemplar</span>'
+    : '<span class="absolute top-0 inset-x-0 rounded-t bg-black/80 text-amber-300 text-[11px] font-bold text-center py-1">Imagem da internet, não é minha foto</span>';
 
 // Busca a lista de obras. Com cache, mostra a última resposta na hora (aoReceber(lista)) e
 // chama aoReceber de novo só se a resposta nova for diferente. Sem cache, só chama com a resposta nova.

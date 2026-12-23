@@ -538,7 +538,7 @@
 
             let paginaEsquerda = `
                 <div class="p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner" style="background-color: #201108;">
-                    <img src="${esc(imagemExibida)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra">
+                    <div class="relative">${seloCapa(capaUrl)}<img src="${esc(imagemExibida)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra"></div>
                     <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.FORMATO || 'Acervo')}</span>
                 </div>
             `;
@@ -920,7 +920,8 @@
                             capaUrl = 'https://placehold.co/100x150/1e293b/cbd5e1?text=Sem+Capa';
                         }
                         htmlCorpo += `<td class="p-3 text-center" style="width: 70px;">
-                            <img src="${esc(capaUrl)}" class="w-8 h-12 object-cover rounded shadow border border-purple-900/40 mx-auto">
+                            <img src="${esc(capaUrl)}" class="w-8 h-12 object-cover rounded shadow border border-purple-900/40 mx-auto" alt="">
+                            ${item.CAPA ? `<span class="text-[9px] ${ehFotoReal(capaUrl) ? 'text-emerald-400' : 'text-amber-300'}">${ehFotoReal(capaUrl) ? 'foto real' : 'internet'}</span>` : ''}
                         </td>`;
                     } else {
                         let valorChave = itemOrig[chave] !== undefined ? itemOrig[chave] : (item[chave] !== undefined ? item[chave] : '');
@@ -1066,7 +1067,7 @@
             document.getElementById('formPorcentagem').value = item.PORCENTAGEM || '';
             document.getElementById('formRaridade').value = item.RARIDADE || '';
             document.getElementById('formEstilo').value = item['ESTILO LITERÁRIO'] || item.ESTILO || '';
-            document.getElementById('formCapa').value = item.CAPA || '';
+            document.getElementById('formCapa').value = item._original.CAPA || ''; // só a da planilha: a da internet não pode ser gravada como se fosse sua
             document.getElementById('formObservacao').value = item.OBSERVACAO || '';
             document.getElementById('modalForm').classList.remove('hidden');
             formInicial = estadoDoForm();
