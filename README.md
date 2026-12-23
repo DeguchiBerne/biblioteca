@@ -22,7 +22,22 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 
 ## Como rodar
 
-Abra `index.html` no navegador ou sirva a pasta com qualquer servidor estático. Todos os caminhos são relativos. Não há dependências para instalar (o Tailwind vem por CDN).
+Abra `index.html` no navegador ou sirva a pasta com qualquer servidor estático (para o modo offline/PWA é preciso `https` ou `localhost`). Todos os caminhos são relativos e o site não precisa de build para rodar.
+
+## Estilos (Tailwind)
+
+O CSS do Tailwind já vem pronto em `tailwind.css` (arquivo gerado, mantido no repositório). **Ao usar uma classe Tailwind nova** em qualquer `.html` ou `.js`, gere o arquivo de novo:
+
+```
+npm install      # só na primeira vez
+npm run build:css
+```
+
+Sem isso, a classe nova não terá efeito. A configuração está em `tailwind.config.js` e `tailwind.input.css`.
+
+## Offline (PWA)
+
+`manifest.json` e `sw.js` deixam o site instalável e abrindo sem internet. Ao adicionar ou renomear arquivos, atualize `ARQUIVOS` e aumente `VERSAO` em `sw.js`.
 
 ## Backend
 
