@@ -179,6 +179,7 @@
             for (let chave in item) {
                 itemNormalizado[chave.trim().toLowerCase()] = item[chave];
             }
+            itemNormalizado.capa = capaDe(itemNormalizado.titulo, itemNormalizado.capa);
             return itemNormalizado;
         }).filter(item => item.titulo && item.titulo.toString().trim() !== "");
         

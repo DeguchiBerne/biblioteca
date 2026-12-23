@@ -19,6 +19,7 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | `estatisticas.js` / `.css` | Gráficos do painel (feitos em HTML/CSS) |
 | `faltantes.js` | Lista de faltantes ("o que comprar") |
 | `qualidade.js` | Painel de qualidade dos dados |
+| `capas.json` | Capas achadas na internet (título → URL da imagem na loja Rika). Usada só quando a CAPA da planilha está vazia; para trocar uma, cadastre a capa no painel |
 | `lixeira.js` | Lista e restaura obras excluídas |
 | `appscript/` | Cópia do código do Apps Script (backend) e testes |
 

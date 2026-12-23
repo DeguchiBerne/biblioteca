@@ -663,6 +663,7 @@
                         itemNormalizado[chave.trim().toUpperCase()] = item[chave];
                     }
                     itemNormalizado['PORCENTAGEM'] = calcularPorcentagemInteligente(itemNormalizado['ADQUIRIDO'], itemNormalizado['VOLUMES (TOTAIS)'] || itemNormalizado['VOLUMES']);
+                    itemNormalizado.CAPA = capaDe(itemNormalizado.TITULO, itemNormalizado.CAPA);
                     itemNormalizado._original = item;
                     return itemNormalizado;
                 }).filter(item => item.TITULO && item.TITULO.toString().trim() !== "");
