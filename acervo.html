@@ -297,6 +297,9 @@
     <script>
         const API_URL = 'https://script.google.com/macros/s/AKfycbyxuYyKRAKJXYIGU-4tx8nq9i1C53QAKTgcvFzgMYhPgaf5UXEkPIGsfYmm1eGcq9oGiQ/exec';
 
+        // Escapa texto vindo da planilha antes de usar em innerHTML/atributos
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
         let colecao = [];
         let formatoSelecionado = ''; 
         let paginaAtual = 0;
@@ -373,7 +376,7 @@
             let htmlBotoes = `<button data-format="todos" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">Todos (${dados.length})</button>`;
             
             for (let [fmt, qtd] of Object.entries(formatosMap)) {
-                htmlBotoes += `<button data-format="${fmt}" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">${fmt} (${qtd})</button>`;
+                htmlBotoes += `<button data-format="${esc(fmt)}" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">${esc(fmt)} (${qtd})</button>`;
             }
             container.innerHTML = htmlBotoes;
 
@@ -473,8 +476,8 @@
 
             spine.innerHTML = `
                 <div></div>
-                <div class="book-title-vertical" title="${titulo}" style="font-size: ${tamanhoLetra}px; font-family: ${familiaFonte}; max-height: ${altFator - 50}px;">${titulo}</div>
-                <div class="text-center text-amber-100 font-semibold truncate z-10" style="font-size: ${Math.max(tamanhoLetra - 1, 9)}px;" title="${volumesTexto}">${volumesTexto}</div>
+                <div class="book-title-vertical" title="${esc(titulo)}" style="font-size: ${tamanhoLetra}px; font-family: ${familiaFonte}; max-height: ${altFator - 50}px;">${esc(titulo)}</div>
+                <div class="text-center text-amber-100 font-semibold truncate z-10" style="font-size: ${Math.max(tamanhoLetra - 1, 9)}px;" title="${esc(volumesTexto)}">${esc(volumesTexto)}</div>
             `;
 
             return spine;
@@ -578,8 +581,8 @@
             let paginaEsquerda = `
                 <div class="p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner" style="background-color: #201108;">
                     <div class="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none"></div>
-                    <img src="${imagemExibida}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra">
-                    <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${item.formato || 'Acervo'}</span>
+                    <img src="${esc(imagemExibida)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra">
+                    <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.formato || 'Acervo')}</span>
                 </div>
             `;
 
@@ -587,7 +590,7 @@
                 <div class="pagina-livro p-5 sm:p-7 flex flex-col justify-between text-slate-900 shadow-inner overflow-y-auto max-h-[85vh]">
                     <div class="space-y-3">
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 border-b border-amber-900/20 pb-2">${item.titulo || 'Sem Título'}</h2>
+                            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 border-b border-amber-900/20 pb-2">${esc(item.titulo || 'Sem Título')}</h2>
                         </div>
 
                         <div class="space-y-2 text-xs sm:text-sm">
@@ -599,8 +602,8 @@
                     let nomeChave = chave.replace(/_/g, ' ').toUpperCase();
                     paginaDireita += `
                         <div class="bg-white/90 p-2.5 rounded border border-amber-900/10 flex justify-between gap-2 shadow-sm">
-                            <span class="font-bold text-slate-600 text-[10px] uppercase">${nomeChave}:</span>
-                            <span class="text-slate-900 font-medium text-right">${valor}</span>
+                            <span class="font-bold text-slate-600 text-[10px] uppercase">${esc(nomeChave)}:</span>
+                            <span class="text-slate-900 font-medium text-right">${esc(valor)}</span>
                         </div>
                     `;
                 }
