@@ -111,7 +111,7 @@
             </div>
 
             <div class="w-full max-w-md mt-2">
-                <input type="text" id="searchInput" placeholder="Pesquisar por título na estante..." 
+                <input type="text" id="searchInput" placeholder="Pesquisar por título, estilo ou edição..." 
                     class="w-full px-4 py-2.5 rounded-lg bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500 shadow-inner backdrop-blur-sm">
             </div>
 
@@ -245,11 +245,11 @@
         }
 
         function aplicarFiltros() {
-            const termoBusca = document.getElementById('searchInput').value.toLowerCase().trim();
+            const termoBusca = normalizar(document.getElementById('searchInput').value);
             const statusExibicao = document.getElementById('status-exibicao');
 
             const filtrados = colecao.filter(item => {
-                const titulo = item.titulo ? item.titulo.toString().toLowerCase() : '';
+                const titulo = normalizar([item.titulo, item['estilo literário'], item.edicao].join(' '));
                 const formatoItem = item.formato ? item.formato.toString().trim() : 'Indefinido';
                 
                 const matchTexto = termoBusca === '' || titulo.includes(termoBusca);

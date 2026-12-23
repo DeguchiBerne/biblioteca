@@ -204,7 +204,7 @@
                 </div>
 
                 <div class="w-full max-w-md mx-auto mt-2">
-                    <input type="text" id="visitanteSearchInput" placeholder="Pesquisar por título na estante..." oninput="filtrarEstanteVisitante()"
+                    <input type="text" id="visitanteSearchInput" placeholder="Pesquisar por título, estilo ou edição..." oninput="filtrarEstanteVisitante()"
                         class="w-full px-4 py-2.5 rounded-lg bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500 shadow-inner backdrop-blur-sm">
                 </div>
 
@@ -402,9 +402,9 @@
         }
 
         function filtrarEstanteVisitante() {
-            const termo = document.getElementById('visitanteSearchInput').value.toLowerCase().trim();
+            const termo = normalizar(document.getElementById('visitanteSearchInput').value);
             const filtrados = colecao.filter(item => {
-                const titulo = item.TITULO ? item.TITULO.toString().toLowerCase() : '';
+                const titulo = normalizar([item.TITULO, item['ESTILO LITERÁRIO'], item.EDICAO].join(' '));
                 const formatoItem = item.FORMATO ? item.FORMATO.toString().trim() : 'Indefinido';
 
                 const matchTexto = termo === '' || titulo.includes(termo);
@@ -699,10 +699,10 @@
         }
 
         function aplicarFiltros() {
-            const termoTitulo = document.getElementById('searchInput').value.toLowerCase().trim();
+            const termoTitulo = normalizar(document.getElementById('searchInput').value);
 
             const filtrados = colecao.filter(item => {
-                let matchTitulo = termoTitulo === '' || (item.TITULO && item.TITULO.toString().toLowerCase().includes(termoTitulo));
+                let matchTitulo = termoTitulo === '' || normalizar(item.TITULO).includes(termoTitulo);
                 if (!matchTitulo) return false;
 
                 if (formatosSelecionados.size > 0) {

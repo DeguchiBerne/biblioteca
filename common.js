@@ -79,3 +79,6 @@ async function buscarLista(aoReceber, usarCache = true) {
         console.warn('Falha ao atualizar; mantendo dados em cache.', erro);
     }
 }
+
+// Minúsculas e sem acentos, para busca ("sênhor" encontra "Senhor")
+const normalizar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
