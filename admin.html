@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel de Controle e Gestão - Biblioteca</title>
     <link rel="icon" type="image/jpeg" href="FAVCON.jpg">
+    <link rel="stylesheet" href="estante.css">
+    <script src="common.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -18,87 +20,6 @@
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-        }
-
-        /* Estilos da Estante Pública / Visitante */
-        .shelf-container-wrapper {
-            max-width: 820px;
-            margin: 0 auto;
-            background: 
-                linear-gradient(rgba(40, 22, 10, 0.4), rgba(30, 15, 5, 0.5)),
-                url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/textura-madeira.jpg');
-            background-size: cover;
-            background-position: center;
-            padding: 25px 0px;
-            border-radius: 10px;
-            border: 4px solid #5a3214;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.95), inset 0 0 40px rgba(0,0,0,0.5);
-            position: relative;
-            overflow-x: auto;
-        }
-
-        .shelf {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            flex-wrap: nowrap;
-            min-height: 230px;
-            min-width: 820px;
-            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(255,255,255,0.05) 40%, rgba(0,0,0,0.4) 100%);
-            border-top: 6px solid transparent;
-            border-bottom: 26px solid transparent;
-            border-image: url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/textura-madeira.jpg') 30 round;
-            position: relative;
-            margin-bottom: 2rem;
-            border-radius: 2px 2px 6px 6px;
-            box-shadow: 
-                inset 0 15px 20px -8px rgba(0,0,0,0.7), 
-                inset 0 -6px 8px rgba(0,0,0,0.7),
-                0 15px 25px -5px rgba(0,0,0,0.7);
-        }
-
-        .shelf:last-child { margin-bottom: 0; }
-
-        .book-spine {
-            cursor: pointer;
-            border-radius: 3px 3px 0 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 8px 2px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 
-                inset -3px 0 6px rgba(0,0,0,0.45), 
-                inset 3px 0 4px rgba(255,255,255,0.2), 
-                2px 3px 8px rgba(0,0,0,0.6);
-            border-right: 1px solid rgba(0, 0, 0, 0.7);
-            border-left: 1px solid rgba(255, 255, 255, 0.15);
-            position: relative;
-            flex-shrink: 0;
-            background-blend-mode: multiply;
-            background-image: 
-                url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/textura-couro.jpg'),
-                radial-gradient(circle at 50% 30%, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.25) 100%);
-            background-size: cover;
-        }
-
-        .book-spine:hover {
-            transform: translateY(-8px);
-            box-shadow: inset -4px 0 8px rgba(0,0,0,0.4), 4px 8px 14px rgba(0,0,0,0.8);
-            z-index: 10;
-        }
-
-        .book-title-vertical {
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            font-weight: 600;
-            color: #ffffff;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            margin: auto 0;
-            text-align: center;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.95);
         }
 
         table {
@@ -388,11 +309,6 @@
 
     <!-- Script Principal Único -->
     <script>
-        const API_URL = 'https://script.google.com/macros/s/AKfycbyxuYyKRAKJXYIGU-4tx8nq9i1C53QAKTgcvFzgMYhPgaf5UXEkPIGsfYmm1eGcq9oGiQ/exec';
-
-        // Escapa texto vindo da planilha antes de usar em innerHTML/atributos
-        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
         let colecao = [];
         const colunasBase = ['SELECIONAR', 'CAPA', 'TITULO', 'FORMATO'];
         const colunasOpcionaisDisponiveis = ['VOLUMES (TOTAIS)', 'EDICAO', 'ANO', 'CUSTO', 'ADQUIRIDO', 'FALTANTE', 'PORCENTAGEM', 'OBSERVACAO', 'RARIDADE', 'ESTILO LITERÁRIO'];
@@ -432,24 +348,7 @@
             let numTotal = parseFloat(tot);
             if (isNaN(numTotal) || numTotal <= 0) return "0%";
 
-            let qtdPosse = 0;
-            let partes = adq.split(',');
-            partes.forEach(parte => {
-                parte = parte.trim();
-                if (parte.includes('-')) {
-                    let limites = parte.split('-');
-                    let inicio = parseFloat(limites[0]);
-                    let fim = parseFloat(limites[1]);
-                    if (!isNaN(inicio) && !isNaN(fim)) {
-                        qtdPosse += (fim - inicio + 1);
-                    }
-                } else {
-                    let n = parseFloat(parte);
-                    if (!isNaN(n)) {
-                        qtdPosse += 1;
-                    }
-                }
-            });
+            const qtdPosse = contarAdquiridos(adq);
 
             let pct = (qtdPosse / numTotal) * 100;
             if (pct > 100) pct = 100;
@@ -544,7 +443,7 @@
                 lote.forEach((item, indexIndice) => {
                     const titulo = item.TITULO || 'Sem Título';
                     const volumesTexto = item['VOLUMES (TOTAIS)'] || item.VOLUMES || '';
-                    const qtdAdquirida = parseInt(item.ADQUIRIDO || 1) || 1;
+                    const qtdAdquirida = contarAdquiridos(item.ADQUIRIDO) || 1;
                     const larguraBasePadrao = 26;
                     const larguraCalculada = larguraBasePadrao + Math.min((Math.max(qtdAdquirida, 1) - 1) * 4, larguraBasePadrao * 3);
 
@@ -706,8 +605,7 @@
             let custoTotalAcervo = 0;
 
             dados.forEach(item => {
-                const qtdStr = item.ADQUIRIDO || item.QUANTIDADE || '1';
-                const qtd = parseInt(qtdStr) || 1;
+                const qtd = item.QUANTIDADE ? (parseInt(item.QUANTIDADE) || 1) : (contarAdquiridos(item.ADQUIRIDO) || 1);
                 qtdFisicaTotal += qtd;
 
                 let custoStr = item.CUSTO ? item.CUSTO.toString().replace('R$', '').trim().replace(',', '.') : '0';
@@ -993,8 +891,8 @@
             }
 
             // --- VALIDAÇÃO DE SEGURANÇA ---
-            let senhaAdmin = prompt("🔑 Digite a senha de administrador para aplicar em lote:");
-            if (senhaAdmin === null || senhaAdmin.trim() === "") return;
+            const senhaAdmin = await obterSenha("Aplicar ação em lote");
+            if (!senhaAdmin) return;
 
             let sucessos = 0;
             for (let titulo of titulosSelecionadosLote) {
@@ -1035,6 +933,7 @@
                 }
             }
 
+            if (sucessos === 0) limparSenha();
             alert(`Ação em lote concluída com sucesso em ${sucessos} obra(s)!`);
             titulosSelecionadosLote.clear();
             atualizarContadorLote();
@@ -1117,8 +1016,8 @@
             event.preventDefault();
             
             // --- VALIDAÇÃO DE SEGURANÇA ---
-            let senhaAdmin = prompt("🔑 Digite a senha de administrador para salvar as alterações:");
-            if (senhaAdmin === null || senhaAdmin.trim() === "") return;
+            const senhaAdmin = await obterSenha("Salvar alterações");
+            if (!senhaAdmin) return;
 
             const btn = document.getElementById('btnSalvarForm');
             const txt = btn.innerText;
@@ -1171,6 +1070,7 @@
                     fecharModalForm();
                     carregarDados();
                 } else {
+                    limparSenha();
                     alert("Erro ao salvar: " + (resultado.mensagem || resultado.erro || "Desconhecido"));
                 }
             } catch (err) {
@@ -1185,8 +1085,8 @@
         async function excluirLivro(titulo) {
             if (confirm(`Deseja realmente excluir "${titulo}" e movê-lo para a lixeira?`)) {
                 // --- VALIDAÇÃO DE SEGURANÇA ---
-                let senhaAdmin = prompt("🔑 Digite a senha de administrador para excluir:");
-                if (senhaAdmin === null || senhaAdmin.trim() === "") return;
+                const senhaAdmin = await obterSenha("Excluir obra");
+                if (!senhaAdmin) return;
 
                 try {
                     const res = await fetch(API_URL, {
@@ -1199,6 +1099,7 @@
                         alert("Item excluído com sucesso!");
                         carregarDados();
                     } else {
+                        limparSenha();
                         alert("Erro ao excluir: " + (resultado.mensagem || resultado.erro || "Desconhecido"));
                     }
                 } catch (err) {
