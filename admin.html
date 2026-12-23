@@ -10,6 +10,7 @@
     <script src="common.js"></script>
     <script src="estatisticas.js"></script>
     <script src="faltantes.js"></script>
+    <script src="qualidade.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -129,6 +130,12 @@
                     </select>
                 </div>
                 <div id="faltantesConteudo" class="p-4 pt-1"></div>
+            </details>
+
+            <!-- Qualidade dos dados -->
+            <details id="painelQualidade" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
+                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">🩺 Qualidade dos dados</summary>
+                <div id="qualidadeConteudo" class="p-4 pt-1"></div>
             </details>
 
             <!-- Botão Adicionar Obra -->
@@ -652,6 +659,7 @@
                 atualizarMetricas(colecao);
                 renderizarEstatisticas(colecao);
                 renderizarFaltantes(colecao);
+                renderizarQualidade(colecao);
                 gerarPaineisFiltros(colecao);
                 aplicarFiltros();
                 }, usarCache);
