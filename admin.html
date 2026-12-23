@@ -14,7 +14,7 @@
             font-family: ui-sans-serif, system-ui, sans-serif;
             background-image: 
                 linear-gradient(rgba(9, 13, 22, 0.85), rgba(9, 13, 22, 0.95)), 
-                url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/bibliofundo.jpg');
+            url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/v3-desenvolvimento/background_image_admin.jpg');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -148,12 +148,14 @@
             
             <!-- Botões de Alternância de Visão no Topo -->
             <div class="flex items-center gap-3 mt-4">
-                <button id="btnVisaoAdmin" onclick="alternarVisaoPagina('admin')" class="bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2">
-                    ⚙️ Painel do Administrador
-                </button>
-                <button id="btnVisaoVisitante" onclick="alternarVisaoPagina('visitante')" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2 border border-purple-900/40">
-                    👁️ Visão do Visitante
-                </button>
+            <button id="btnVisaoAdmin" onclick="alternarVisaoPagina('admin')" class="bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2">
+                <img src="https://raw.githubusercontent.com/DeguchiBerne/biblioteca/v3-desenvolvimento/AREARESTRITA.jpg" alt="Admin" class="w-5 h-5 object-contain">
+                Painel do Administrador
+            </button>
+            <button id="btnVisaoVisitante" onclick="alternarVisaoPagina('visitante')" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2 border border-purple-900/40">
+                <img src="https://raw.githubusercontent.com/DeguchiBerne/biblioteca/v3-desenvolvimento/VISITANTE.jpg" alt="Visitante" class="w-5 h-5 object-contain">
+                Visão do Visitante
+            </button>
             </div>
         </header>
 
