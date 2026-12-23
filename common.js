@@ -127,3 +127,15 @@ function tornarModalAcessivel(id, fechar, rotulo) {
         else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
     });
 }
+
+// Estado dos filtros na URL (ex.: acervo.html?q=naruto&formato=americano), para compartilhar e recarregar.
+// Usa replaceState: não enche o histórico do navegador. Valores vazios ficam de fora.
+const lerParametros = () => new URLSearchParams(location.search);
+function gravarParametros(valores) {
+    const p = new URLSearchParams();
+    for (const [chave, valor] of Object.entries(valores)) {
+        (Array.isArray(valor) ? valor : [valor]).forEach(v => { if (v !== '' && v !== null && v !== undefined) p.append(chave, v); });
+    }
+    const qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+}

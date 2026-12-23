@@ -691,6 +691,9 @@
                 formatosMap[fmt] = (formatosMap[fmt] || 0) + 1;
             });
 
+            // Formatos vindos da URL que não existem mais no acervo são descartados
+            formatosSelecionados.forEach(f => { if (!(f in formatosMap)) formatosSelecionados.delete(f); });
+
             const containerFormatos = document.getElementById('formatosFiltroContainer');
             let htmlFmt = '';
             for (let [fmt, qtd] of Object.entries(formatosMap)) {
@@ -802,6 +805,15 @@
             }
 
             renderizarTabelaPaginada(filtrados);
+            gravarParametros({
+                q: document.getElementById('searchInput').value.trim(),
+                formato: [...formatosSelecionados],
+                col: colunasOpcionaisDisponiveis.filter(c => colunasOpcionaisAtivas.has(c)),
+                ord: ordenacaoColuna,
+                dir: ordenacaoColuna && ordenacaoDirecao === 'desc' ? 'desc' : '',
+                n: itensPorPagina !== 20 ? itensPorPagina : '',
+                p: paginaAtual > 1 ? paginaAtual : ''
+            });
         }
 
         function renderizarTabelaPaginada(dados) {
@@ -1183,6 +1195,23 @@
             aplicarFiltros();
         });
         
+        // Filtros vindos da URL (cada valor é validado antes de ser usado)
+        const params = lerParametros();
+        document.getElementById('searchInput').value = (params.get('q') || '').slice(0, 100);
+        params.getAll('formato').forEach(f => formatosSelecionados.add(f));
+        params.getAll('col').filter(c => colunasOpcionaisDisponiveis.includes(c)).forEach(c => colunasOpcionaisAtivas.add(c));
+        const ord = params.get('ord');
+        if (ord && ord !== 'SELECIONAR' && [...colunasBase, ...colunasOpcionaisDisponiveis].includes(ord)) {
+            ordenacaoColuna = ord;
+            ordenacaoDirecao = params.get('dir') === 'desc' ? 'desc' : 'asc';
+        }
+        const n = parseInt(params.get('n'));
+        if ([10, 20, 40].includes(n)) {
+            itensPorPagina = n;
+            document.getElementById('selectItensPorPagina').value = String(n);
+        }
+        paginaAtual = Math.max(parseInt(params.get('p')) || 1, 1);
+
         carregarDados();
     </script>
 </body>

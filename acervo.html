@@ -185,7 +185,6 @@
         
         atualizarEstatisticas(colecao);
         criarBotoesFiltro(colecao);
-        paginaAtual = 0;
         aplicarFiltros(); 
       });
     } catch (error) {
@@ -216,6 +215,12 @@
             }
             container.innerHTML = htmlBotoes;
 
+            // Formato vindo da URL que não existe mais no acervo é descartado
+            if (formatoSelecionado && formatoSelecionado !== 'todos' && !Object.keys(formatosMap).some(f => f.toLowerCase() === formatoSelecionado.toLowerCase())) {
+                formatoSelecionado = '';
+            }
+            pintarFiltros();
+
             document.querySelectorAll('.filtro-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const formatoEscolhido = e.currentTarget.getAttribute('data-format');
@@ -231,17 +236,21 @@
                 formatoSelecionado = formato;
             }
 
+            pintarFiltros();
+
+            paginaAtual = 0;
+            aplicarFiltros();
+        }
+
+        function pintarFiltros() {
             document.querySelectorAll('.filtro-btn').forEach(b => {
                 const fmtBtn = b.getAttribute('data-format');
-                if (fmtBtn === formatoSelecionado) {
+                if (fmtBtn.toLowerCase() === formatoSelecionado.toLowerCase() && formatoSelecionado !== '') {
                     b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white transition-all shadow";
                 } else {
                     b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm";
                 }
             });
-
-            paginaAtual = 0;
-            aplicarFiltros();
         }
 
         function aplicarFiltros() {
@@ -274,6 +283,11 @@
             document.getElementById('btnAnterior').disabled = paginaAtual === 0;
             document.getElementById('btnProximo').disabled = paginaAtual >= totalPaginas - 1;
 
+            gravarParametros({
+                q: document.getElementById('searchInput').value.trim(),
+                formato: formatoSelecionado === 'todos' ? '' : formatoSelecionado,
+                p: paginaAtual > 0 ? paginaAtual + 1 : ''
+            });
             renderizarEstantesEmPrateleiras(dadosPagina, paginaAtual);
         }
 
@@ -469,6 +483,12 @@
             paginaAtual = 0;
             aplicarFiltros();
         });
+
+        // Filtros vindos da URL
+        const params = lerParametros();
+        document.getElementById('searchInput').value = (params.get('q') || '').slice(0, 100);
+        formatoSelecionado = params.get('formato') || '';
+        paginaAtual = Math.max((parseInt(params.get('p')) || 1) - 1, 0);
 
         carregarDados();
     </script>
