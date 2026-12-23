@@ -4,168 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acervo - Biblioteca do Berne</title>
+    <link rel="icon" type="image/jpeg" href="FAVCON.jpg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="estante.css">
+    <script src="common.js"></script>
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="tailwind.css">
     <style>
         body {
             background-color: #090d16;
             background-image: 
                 linear-gradient(rgba(9, 13, 22, 0.85), rgba(9, 13, 22, 0.95)), 
-                url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/bibliofundo.jpg');
+                url('bibliofundo.jpg');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-        }
-
-        /* Container Centralizado da Estante com rolamento horizontal habilitado para mobile */
-        .shelf-container-wrapper {
-            max-width: 820px;
-            margin: 0 auto;
-            background: 
-                linear-gradient(rgba(40, 22, 10, 0.4), rgba(30, 15, 5, 0.5)),
-                url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/textura-madeira.jpg');
-            background-size: cover;
-            background-position: center;
-            padding: 25px 0px; /* Removido padding lateral para os livros tocarem as bordas */
-            border-radius: 10px;
-            border: 4px solid #5a3214;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.95), inset 0 0 40px rgba(0,0,0,0.5);
-            filter: brightness(1.15);
-            position: relative;
-            overflow-x: auto;
-        }
-
-        /* Prateleira Individual com preenchimento duplo (esquerda e direita) */
-        .shelf {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between; /* Garante ocupação de ponta a ponta */
-            flex-wrap: nowrap;
-            gap: 0px; 
-            padding: 0px; /* Encostado totalmente nas bordas de madeira da estante */
-            min-height: 230px;
-            min-width: 820px;
-            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(255,255,255,0.05) 40%, rgba(0,0,0,0.4) 100%);
-            border-top: 6px solid transparent;
-            border-bottom: 26px solid transparent;
-            border-image: url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/textura-madeira.jpg') 30 round;
-            position: relative;
-            margin-bottom: 2rem;
-            border-radius: 2px 2px 6px 6px;
-            box-shadow: 
-                inset 0 15px 20px -8px rgba(0,0,0,0.7), 
-                inset 0 -6px 8px rgba(0,0,0,0.7),
-                0 15px 25px -5px rgba(0,0,0,0.7);
-            overflow-x: auto;
-            overflow-y: hidden;
-        }
-
-        .shelf:last-child {
-            margin-bottom: 0;
-        }
-
-        .shelf::after {
-            content: '';
-            position: absolute;
-            bottom: -26px;
-            left: 0;
-            right: 0;
-            height: 7px;
-            background: linear-gradient(90deg, rgba(40,20,10,0.8), rgba(90,50,30,0.9), rgba(40,20,10,0.8));
-            opacity: 0.95;
-        }
-
-        /* Bloco de alinhamento lateral */
-        .shelf-side-group {
-            display: flex;
-            align-items: flex-end;
-            flex-wrap: nowrap;
-            gap: 0px;
-            flex: 1;
-        }
-
-        .shelf-side-group.right {
-            justify-content: flex-end;
-        }
-
-        .shelf-side-group.left {
-            justify-content: flex-start;
-        }
-
-        /* Lombada do Livro com bordas bem definidas */
-        .book-spine {
-            cursor: pointer;
-            border-radius: 3px 3px 0 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 8px 2px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 
-                inset -3px 0 6px rgba(0,0,0,0.45), 
-                inset 3px 0 4px rgba(255,255,255,0.2), 
-                2px 3px 8px rgba(0,0,0,0.6);
-            border-right: 1px solid rgba(0, 0, 0, 0.7);
-            border-left: 1px solid rgba(255, 255, 255, 0.15);
-            position: relative;
-            flex-shrink: 0;
-            user-select: none;
-            background-blend-mode: multiply;
-            background-image: 
-                url('https://raw.githubusercontent.com/DeguchiBerne/biblioteca/main/textura-couro.jpg'),
-                radial-gradient(circle at 50% 30%, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.25) 100%);
-            background-size: cover;
-            background-position: center;
-        }
-
-        .book-spine:hover {
-            transform: translateY(-8px);
-            box-shadow: inset -4px 0 8px rgba(0,0,0,0.4), 4px 8px 14px rgba(0,0,0,0.8);
-            z-index: 10;
-        }
-
-        .book-spine::before {
-            content: '';
-            position: absolute;
-            top: 6px;
-            left: 2px;
-            right: 2px;
-            height: 2px;
-            background: rgba(255, 240, 200, 0.6);
-            box-shadow: 0 4px 0 rgba(0,0,0,0.25), 0 12px 0 rgba(255, 240, 200, 0.4);
-            z-index: 2;
-        }
-
-        .book-spine::after {
-            content: '';
-            position: absolute;
-            bottom: 6px;
-            left: 2px;
-            right: 2px;
-            height: 2px;
-            background: rgba(255, 240, 200, 0.6);
-            box-shadow: 0 -4px 0 rgba(0,0,0,0.25);
-            z-index: 2;
-        }
-
-        .shelf-gap {
-            flex-shrink: 0;
-            background: transparent;
-        }
-
-        .book-title-vertical {
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            font-weight: 600;
-            color: #ffffff;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            letter-spacing: 0.4px;
-            margin: auto 0;
-            text-align: center;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.95);
-            z-index: 3;
         }
 
         /* Alavancas de Paginação Laterais */
@@ -259,7 +114,7 @@
             </div>
 
             <div class="w-full max-w-md mt-2">
-                <input type="text" id="searchInput" placeholder="Pesquisar por título na estante..." 
+                <input type="text" id="searchInput" aria-label="Pesquisar obras" placeholder="Pesquisar por título, estilo ou edição..." 
                     class="w-full px-4 py-2.5 rounded-lg bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500 shadow-inner backdrop-blur-sm">
             </div>
 
@@ -270,8 +125,8 @@
 
         <div id="estanteContainer" class="hidden shelf-container-wrapper">
             <!-- Alavancas laterais de paginação -->
-            <button id="btnAnterior" onclick="mudarPagina(-1)" class="alavanca-lateral alavanca-esq" title="Livros Anteriores">◀</button>
-            <button id="btnProximo" onclick="mudarPagina(1)" class="alavanca-lateral alavanca-dir" title="Próximos Livros">▶</button>
+            <button id="btnAnterior" aria-label="Livros anteriores" onclick="mudarPagina(-1)" class="alavanca-lateral alavanca-esq" title="Livros Anteriores">◀</button>
+            <button id="btnProximo" aria-label="Próximos livros" onclick="mudarPagina(1)" class="alavanca-lateral alavanca-dir" title="Próximos Livros">▶</button>
 
             <div class="text-xs text-amber-100 mb-4 italic text-center sm:text-left flex flex-col sm:flex-row items-center justify-between px-2 drop-shadow border-b border-amber-900/40 pb-2 gap-1">
                 <span id="status-exibicao">Carregando status do acervo...</span>
@@ -288,15 +143,13 @@
 
     <div id="modalDetalhes" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-2 sm:p-4">
         <div id="modalBoxContainer" class="border-2 rounded-lg max-w-4xl w-full overflow-hidden shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] relative transition-all duration-300">
-            <button onclick="fecharModal()" class="absolute top-3 right-3 text-slate-200 hover:text-white bg-black/50 hover:bg-black/80 rounded-full w-8 h-8 flex items-center justify-center font-bold transition z-30">✕</button>
+            <button type="button" aria-label="Fechar" onclick="fecharModal()" class="absolute top-3 right-3 text-slate-200 hover:text-white bg-black/50 hover:bg-black/80 rounded-full w-8 h-8 flex items-center justify-center font-bold transition z-30">✕</button>
             <div id="modalConteudo" class="grid grid-cols-1 md:grid-cols-2 max-h-[90vh] overflow-y-auto relative"></div>
             <div class="hidden md:block absolute top-0 bottom-0 left-1/2 w-6 -ml-3 pointer-events-none dobra-livro z-20"></div>
         </div>
     </div>
 
     <script>
-        const API_URL = 'https://script.google.com/macros/s/AKfycbyxuYyKRAKJXYIGU-4tx8nq9i1C53QAKTgcvFzgMYhPgaf5UXEkPIGsfYmm1eGcq9oGiQ/exec';
-
         let colecao = [];
         let formatoSelecionado = ''; 
         let paginaAtual = 0;
@@ -319,18 +172,7 @@
 
         async function carregarDados() {
     try {
-        const response = await fetch(API_URL, {
-            method: 'GET',
-            redirect: 'follow' // Garante que o fetch siga redirecionamentos do Google Apps Script corretamente
-        });
-
-        if (!response.ok) throw new Error('Erro na resposta do servidor (Status: ' + response.status + ')');
-        
-        let dadosBrutos = await response.json();
-        
-        // Se a resposta vier encapsulada em um objeto { dados: [...] } ou for um array direto
-        let lista = Array.isArray(dadosBrutos) ? dadosBrutos : (dadosBrutos.dados || dadosBrutos.resultado || []);
-        
+      await buscarLista(lista => {
         // Normaliza as chaves do objeto para minúsculas para evitar problemas com "Título" vs "titulo"
         colecao = lista.map(item => {
             let itemNormalizado = {};
@@ -346,9 +188,8 @@
         
         atualizarEstatisticas(colecao);
         criarBotoesFiltro(colecao);
-        paginaAtual = 0;
         aplicarFiltros(); 
-
+      });
     } catch (error) {
         const loadingEl = document.getElementById('loading');
         if (loadingEl) {
@@ -373,9 +214,15 @@
             let htmlBotoes = `<button data-format="todos" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">Todos (${dados.length})</button>`;
             
             for (let [fmt, qtd] of Object.entries(formatosMap)) {
-                htmlBotoes += `<button data-format="${fmt}" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">${fmt} (${qtd})</button>`;
+                htmlBotoes += `<button data-format="${esc(fmt)}" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">${esc(fmt)} (${qtd})</button>`;
             }
             container.innerHTML = htmlBotoes;
+
+            // Formato vindo da URL que não existe mais no acervo é descartado
+            if (formatoSelecionado && formatoSelecionado !== 'todos' && !Object.keys(formatosMap).some(f => f.toLowerCase() === formatoSelecionado.toLowerCase())) {
+                formatoSelecionado = '';
+            }
+            pintarFiltros();
 
             document.querySelectorAll('.filtro-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
@@ -392,25 +239,29 @@
                 formatoSelecionado = formato;
             }
 
-            document.querySelectorAll('.filtro-btn').forEach(b => {
-                const fmtBtn = b.getAttribute('data-format');
-                if (fmtBtn === formatoSelecionado) {
-                    b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white transition-all shadow";
-                } else {
-                    b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm";
-                }
-            });
+            pintarFiltros();
 
             paginaAtual = 0;
             aplicarFiltros();
         }
 
+        function pintarFiltros() {
+            document.querySelectorAll('.filtro-btn').forEach(b => {
+                const fmtBtn = b.getAttribute('data-format');
+                if (fmtBtn.toLowerCase() === formatoSelecionado.toLowerCase() && formatoSelecionado !== '') {
+                    b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white transition-all shadow";
+                } else {
+                    b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm";
+                }
+            });
+        }
+
         function aplicarFiltros() {
-            const termoBusca = document.getElementById('searchInput').value.toLowerCase().trim();
+            const termoBusca = normalizar(document.getElementById('searchInput').value);
             const statusExibicao = document.getElementById('status-exibicao');
 
             const filtrados = colecao.filter(item => {
-                const titulo = item.titulo ? item.titulo.toString().toLowerCase() : '';
+                const titulo = normalizar([item.titulo, item['estilo literário'], item.edicao].join(' '));
                 const formatoItem = item.formato ? item.formato.toString().trim() : 'Indefinido';
                 
                 const matchTexto = termoBusca === '' || titulo.includes(termoBusca);
@@ -435,6 +286,11 @@
             document.getElementById('btnAnterior').disabled = paginaAtual === 0;
             document.getElementById('btnProximo').disabled = paginaAtual >= totalPaginas - 1;
 
+            gravarParametros({
+                q: document.getElementById('searchInput').value.trim(),
+                formato: formatoSelecionado === 'todos' ? '' : formatoSelecionado,
+                p: paginaAtual > 0 ? paginaAtual + 1 : ''
+            });
             renderizarEstantesEmPrateleiras(dadosPagina, paginaAtual);
         }
 
@@ -448,7 +304,7 @@
             const titulo = item.titulo || 'Sem Título';
             const volumesTexto = item.volumes ? item.volumes.toString().trim() : '';
             
-            const qtdAdquirida = item.quantidade ? parseInt(item.quantidade) : (item.qtd ? parseInt(item.qtd) : 1);
+            const qtdAdquirida = contarAdquiridos(item.adquirido) || 1;
             const larguraBasePadrao = 26;
             const larguraCalculada = larguraBasePadrao + Math.min((Math.max(qtdAdquirida, 1) - 1) * 4, larguraBasePadrao * 3);
 
@@ -467,14 +323,15 @@
             spine.style.height = `${altFator}px`;
             spine.style.width = `${larguraCalculada}px`;
 
+            tornarClicavel(spine, volumesTexto ? `${titulo}, volumes: ${volumesTexto}` : titulo);
             spine.addEventListener('click', () => {
                 abrirModalLivro(item, capaUrl, corAleatoriaLombada);
             });
 
             spine.innerHTML = `
                 <div></div>
-                <div class="book-title-vertical" title="${titulo}" style="font-size: ${tamanhoLetra}px; font-family: ${familiaFonte}; max-height: ${altFator - 50}px;">${titulo}</div>
-                <div class="text-center text-amber-100 font-semibold truncate z-10" style="font-size: ${Math.max(tamanhoLetra - 1, 9)}px;" title="${volumesTexto}">${volumesTexto}</div>
+                <div class="book-title-vertical" title="${esc(titulo)}" style="font-size: ${tamanhoLetra}px; font-family: ${familiaFonte}; max-height: ${altFator - 50}px;">${esc(titulo)}</div>
+                <div class="text-center text-amber-100 font-semibold truncate z-10" style="font-size: ${Math.max(tamanhoLetra - 1, 9)}px;" title="${esc(volumesTexto)}">${esc(volumesTexto)}</div>
             `;
 
             return spine;
@@ -578,8 +435,8 @@
             let paginaEsquerda = `
                 <div class="p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner" style="background-color: #201108;">
                     <div class="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none"></div>
-                    <img src="${imagemExibida}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra">
-                    <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${item.formato || 'Acervo'}</span>
+                    <img src="${esc(imagemExibida)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra">
+                    <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.formato || 'Acervo')}</span>
                 </div>
             `;
 
@@ -587,7 +444,7 @@
                 <div class="pagina-livro p-5 sm:p-7 flex flex-col justify-between text-slate-900 shadow-inner overflow-y-auto max-h-[85vh]">
                     <div class="space-y-3">
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 border-b border-amber-900/20 pb-2">${item.titulo || 'Sem Título'}</h2>
+                            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 border-b border-amber-900/20 pb-2">${esc(item.titulo || 'Sem Título')}</h2>
                         </div>
 
                         <div class="space-y-2 text-xs sm:text-sm">
@@ -599,8 +456,8 @@
                     let nomeChave = chave.replace(/_/g, ' ').toUpperCase();
                     paginaDireita += `
                         <div class="bg-white/90 p-2.5 rounded border border-amber-900/10 flex justify-between gap-2 shadow-sm">
-                            <span class="font-bold text-slate-600 text-[10px] uppercase">${nomeChave}:</span>
-                            <span class="text-slate-900 font-medium text-right">${valor}</span>
+                            <span class="font-bold text-slate-600 text-[10px] uppercase">${esc(nomeChave)}:</span>
+                            <span class="text-slate-900 font-medium text-right">${esc(valor)}</span>
                         </div>
                     `;
                 }
@@ -620,6 +477,7 @@
             document.getElementById('modalDetalhes').classList.add('hidden');
         }
 
+        tornarModalAcessivel('modalDetalhes', fecharModal, 'Detalhes da obra');
         document.getElementById('modalDetalhes').addEventListener('click', (e) => {
             if (e.target.id === 'modalDetalhes') fecharModal();
         });
@@ -628,6 +486,12 @@
             paginaAtual = 0;
             aplicarFiltros();
         });
+
+        // Filtros vindos da URL
+        const params = lerParametros();
+        document.getElementById('searchInput').value = (params.get('q') || '').slice(0, 100);
+        formatoSelecionado = params.get('formato') || '';
+        paginaAtual = Math.max((parseInt(params.get('p')) || 1) - 1, 0);
 
         carregarDados();
     </script>
