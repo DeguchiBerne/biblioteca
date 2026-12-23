@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="estatisticas.css">
     <script src="common.js"></script>
     <script src="estatisticas.js"></script>
+    <script src="faltantes.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -113,6 +114,21 @@
             <details id="painelEstatisticas" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
                 <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">📊 Estatísticas do acervo</summary>
                 <div id="estatisticasConteudo" class="p-4 pt-1"></div>
+            </details>
+
+            <!-- Lista de faltantes -->
+            <details id="painelFaltantes" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
+                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">🛒 Lista de faltantes (o que comprar)</summary>
+                <div class="px-4 pb-2 flex items-center gap-2 text-xs text-purple-300">
+                    <label for="faltantesMin">Mostrar obras com pelo menos</label>
+                    <select id="faltantesMin" onchange="renderizarFaltantes(faltantesDados)" class="bg-slate-950 border border-purple-900/60 rounded px-2 py-1 text-white focus:outline-none focus:border-purple-500">
+                        <option value="0">qualquer completude</option>
+                        <option value="50">50% completas</option>
+                        <option value="80">80% completas</option>
+                        <option value="90">90% completas</option>
+                    </select>
+                </div>
+                <div id="faltantesConteudo" class="p-4 pt-1"></div>
             </details>
 
             <!-- Botão Adicionar Obra -->
@@ -360,7 +376,8 @@
             if (adq === 'único' || adq === 'completo' || adq === '100%') return "100%";
             if (tot === 'único' || tot === 'completo') return adq ? "100%" : "0%";
 
-            let numTotal = parseFloat(tot);
+            // Total pode ser faixa ("1-8" = 8 volumes) ou número ("12")
+            let numTotal = /[-,]/.test(tot) ? contarAdquiridos(tot) : parseFloat(tot);
             if (isNaN(numTotal) || numTotal <= 0) return "0%";
 
             const qtdPosse = contarAdquiridos(adq);
@@ -634,6 +651,7 @@
                 document.getElementById('loading').style.display = 'none';
                 atualizarMetricas(colecao);
                 renderizarEstatisticas(colecao);
+                renderizarFaltantes(colecao);
                 gerarPaineisFiltros(colecao);
                 aplicarFiltros();
                 }, usarCache);

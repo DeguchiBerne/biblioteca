@@ -69,3 +69,8 @@
 .viz-dica[hidden] { display: none; }
 .viz-dica strong { color: #efefef; font-size: 14px; }
 .viz-dica span { color: #9c9c9c; font-size: 11px; }
+
+/* Lista de faltantes */
+.viz-faltantes-resumo { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-primary); font-size: 13px; margin-bottom: 10px; flex-wrap: wrap; }
+.viz-rolagem { overflow-x: auto; }
+.viz-rolagem .viz-tabela td { white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
