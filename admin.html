@@ -108,9 +108,15 @@
             </div>
 
             <!-- Botão Adicionar Obra -->
-            <div class="mb-6 flex justify-start">
+            <div class="mb-6 flex flex-wrap justify-start gap-2">
                 <button onclick="abrirModalAdicionar()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2">
                     + Adicionar Obra
+                </button>
+                <button onclick="exportarAcervo('csv')" title="Baixa todas as obras (ignora filtros e busca)" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition border border-purple-900/40">
+                    ⬇ Exportar CSV
+                </button>
+                <button onclick="exportarAcervo('json')" title="Backup completo, com todos os campos" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition border border-purple-900/40">
+                    ⬇ Backup JSON
                 </button>
             </div>
 
@@ -310,6 +316,7 @@
     <!-- Script Principal Único -->
     <script>
         let colecao = [];
+        let listaBruta = []; // resposta da API sem alterações, usada na exportação
         const colunasBase = ['SELECIONAR', 'CAPA', 'TITULO', 'FORMATO'];
         const colunasOpcionaisDisponiveis = ['VOLUMES (TOTAIS)', 'EDICAO', 'ANO', 'CUSTO', 'ADQUIRIDO', 'FALTANTE', 'PORCENTAGEM', 'OBSERVACAO', 'RARIDADE', 'ESTILO LITERÁRIO'];
         
@@ -573,9 +580,39 @@
             });
         }
 
+        function baixarArquivo(nome, tipo, conteudo) {
+            const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nome;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Exporta todas as obras (ignora filtros). CSV com ';' e BOM para abrir direto no Excel pt-BR.
+        function exportarAcervo(formato) {
+            if (listaBruta.length === 0) { alert('Não há dados carregados para exportar.'); return; }
+            const data = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD na hora local
+            if (formato === 'json') {
+                baixarArquivo(`biblioteca-${data}.json`, 'application/json', JSON.stringify(listaBruta, null, 2));
+                return;
+            }
+            const colunas = [];
+            listaBruta.forEach(item => Object.keys(item).forEach(c => { if (!colunas.includes(c)) colunas.push(c); }));
+            // Prefixo ' evita que =, + ou @ no início virem fórmula ao abrir na planilha
+            const celula = v => {
+                let t = String(v ?? '');
+                if (/^[=+@]/.test(t)) t = "'" + t;
+                return '"' + t.replace(/"/g, '""') + '"';
+            };
+            const linhas = [colunas.map(celula).join(';'), ...listaBruta.map(item => colunas.map(c => celula(item[c])).join(';'))];
+            baixarArquivo(`biblioteca-${data}.csv`, 'text/csv;charset=utf-8', '\ufeff' + linhas.join('\r\n'));
+        }
+
         async function carregarDados(usarCache = true) {
             try {
                 await buscarLista(lista => {
+                listaBruta = lista;
                 colecao = lista.map(item => {
                     let itemNormalizado = {};
                     for (let chave in item) {
