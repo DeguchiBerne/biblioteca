@@ -6,7 +6,9 @@
     <title>Painel de Controle e Gestão - Biblioteca</title>
     <link rel="icon" type="image/jpeg" href="FAVCON.jpg">
     <link rel="stylesheet" href="estante.css">
+    <link rel="stylesheet" href="estatisticas.css">
     <script src="common.js"></script>
+    <script src="estatisticas.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -106,6 +108,12 @@
                     <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg text-xl">💰</div>
                 </div>
             </div>
+
+            <!-- Estatísticas com gráficos -->
+            <details id="painelEstatisticas" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
+                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">📊 Estatísticas do acervo</summary>
+                <div id="estatisticasConteudo" class="p-4 pt-1"></div>
+            </details>
 
             <!-- Botão Adicionar Obra -->
             <div class="mb-6 flex flex-wrap justify-start gap-2">
@@ -625,6 +633,7 @@
                 
                 document.getElementById('loading').style.display = 'none';
                 atualizarMetricas(colecao);
+                renderizarEstatisticas(colecao);
                 gerarPaineisFiltros(colecao);
                 aplicarFiltros();
                 }, usarCache);
@@ -640,12 +649,8 @@
             let custoTotalAcervo = 0;
 
             dados.forEach(item => {
-                const qtd = item.QUANTIDADE ? (parseInt(item.QUANTIDADE) || 1) : (contarAdquiridos(item.ADQUIRIDO) || 1);
-                qtdFisicaTotal += qtd;
-
-                let custoStr = item.CUSTO ? item.CUSTO.toString().replace('R$', '').trim().replace(',', '.') : '0';
-                let custoNum = parseFloat(custoStr) || 0;
-                custoTotalAcervo += (custoNum * qtd);
+                qtdFisicaTotal += quantidadeDe(item);
+                custoTotalAcervo += investimentoDe(item);
             });
 
             document.getElementById('stat-total').innerText = totalObras;
