@@ -52,8 +52,15 @@ function obterSenha(motivo) {
     });
 }
 
-// Chamar quando o servidor recusar uma ação, para pedir a senha de novo
 const limparSenha = () => sessionStorage.removeItem('senhaAdmin');
+
+// Envia uma ação para a API (sempre com a senha nos dados) e devolve a resposta
+async function postar(dados) {
+    const res = await fetch(API_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify(dados) });
+    const resposta = await res.json();
+    if (/^Acesso negado/.test(resposta.mensagem)) limparSenha(); // só pede de novo se a senha estava errada
+    return resposta;
+}
 
 // Busca a lista de obras. Com cache, mostra a última resposta na hora (aoReceber(lista)) e
 // chama aoReceber de novo só se a resposta nova for diferente. Sem cache, só chama com a resposta nova.

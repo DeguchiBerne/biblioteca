@@ -19,9 +19,10 @@ function quantidadeDe(item) {
     return item.QUANTIDADE ? (parseInt(item.QUANTIDADE) || 1) : (contarAdquiridos(item.ADQUIRIDO) || 1);
 }
 
+// CUSTO é o total pago pela obra/coleção, não o preço de cada volume
 function investimentoDe(item) {
     const custo = item.CUSTO ? item.CUSTO.toString().replace('R$', '').trim().replace(',', '.') : '0';
-    return (parseFloat(custo) || 0) * quantidadeDe(item);
+    return parseFloat(custo) || 0;
 }
 
 // ---- Dica (tooltip): uma só para todos os gráficos; mesmo conteúdo no hover e no foco ----

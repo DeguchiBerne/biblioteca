@@ -1,5 +1,5 @@
 // Lista de faltantes ("o que comprar") do painel admin.
-// Depende de common.js (contarAdquiridos) e estatisticas.js (el, numero, reais). Textos entram via textContent.
+// Depende de common.js (contarAdquiridos) e estatisticas.js (el, numero, reais, investimentoDe, quantidadeDe). Textos entram via textContent.
 
 let faltantesDados = [];
 
@@ -13,7 +13,7 @@ function renderizarFaltantes(dados) {
     const minimo = parseInt(document.getElementById('faltantesMin').value) || 0;
     const itens = dados
         .map(item => {
-            const custoUnit = parseFloat((item.CUSTO || '').toString().replace('R$', '').trim().replace(',', '.')) || 0;
+            const custoUnit = investimentoDe(item) / quantidadeDe(item);
             const qtd = contarAdquiridos(item.FALTANTE);
             return { item, qtd, pct: parseInt(item.PORCENTAGEM) || 0, estimado: custoUnit * qtd };
         })
@@ -70,5 +70,5 @@ function renderizarFaltantes(dados) {
     const rolagem = el('div', 'viz-rolagem');
     rolagem.append(tabela);
     alvo.append(rolagem);
-    alvo.append(el('p', 'viz-nota', 'Estimativa = custo da obra × volumes faltantes (assume que o custo é por volume).'));
+    alvo.append(el('p', 'viz-nota', 'Estimativa = custo médio por volume que você já tem × volumes faltantes.'));
 }

@@ -14,6 +14,7 @@
     <script src="estatisticas.js"></script>
     <script src="faltantes.js"></script>
     <script src="qualidade.js"></script>
+    <script src="lixeira.js"></script>
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="tailwind.css">
     <style>
@@ -139,6 +140,12 @@
             <details id="painelQualidade" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
                 <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">🩺 Qualidade dos dados</summary>
                 <div id="qualidadeConteudo" class="p-4 pt-1"></div>
+            </details>
+
+            <!-- Lixeira -->
+            <details id="painelLixeira" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg" ontoggle="if (this.open) carregarLixeira()">
+                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">🗑️ Lixeira (restaurar obras excluídas)</summary>
+                <div id="lixeiraConteudo" class="p-4 pt-1"></div>
             </details>
 
             <!-- Botão Adicionar Obra -->
@@ -356,7 +363,7 @@
         
         let colunasOpcionaisAtivas = new Set();
         let formatosSelecionados = new Set();
-        let titulosSelecionadosLote = new Set();
+        let selecionadosLote = new Set(); // posições em "colecao" (títulos podem se repetir)
 
         let ordenacaoColuna = '';
         let ordenacaoDirecao = 'asc';
@@ -648,6 +655,8 @@
             try {
                 await buscarLista(lista => {
                 listaBruta = lista;
+                selecionadosLote.clear(); // as posições mudam com a lista nova
+                atualizarContadorLote();
                 colecao = lista.map(item => {
                     let itemNormalizado = {};
                     for (let chave in item) {
@@ -894,14 +903,15 @@
             dados.forEach(item => {
                 const itemOrig = item._original || item;
                 const tituloObra = item.TITULO;
-                const isChecked = titulosSelecionadosLote.has(tituloObra) ? 'checked' : '';
+                const posicao = colecao.indexOf(item);
+                const isChecked = selecionadosLote.has(posicao) ? 'checked' : '';
 
                 htmlCorpo += `<tr class="hover:bg-purple-950/20 transition">`;
 
                 colunasAtivas.forEach(chave => {
                     if (chave === 'SELECIONAR') {
                         htmlCorpo += `<td class="p-3 text-center">
-                            <input type="checkbox" aria-label="Selecionar ${esc(tituloObra)}" value="${esc(tituloObra)}" onchange="alternarItemLote(this)" class="accent-purple-600 cursor-pointer item-lote" ${isChecked}>
+                            <input type="checkbox" aria-label="Selecionar ${esc(tituloObra)}" value="${posicao}" onchange="alternarItemLote(this)" class="accent-purple-600 cursor-pointer item-lote" ${isChecked}>
                         </td>`;
                     } else if (chave === 'CAPA') {
                         let capaUrl = item.CAPA || itemOrig['CAPA'] || itemOrig['capa'] || '';
@@ -920,8 +930,8 @@
                 htmlCorpo += `
                     <td class="p-3 text-center">
                         <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="abrirModalEditar(${esc(JSON.stringify(item))})" class="px-2 py-0.5 bg-purple-800 hover:bg-purple-700 text-white rounded font-medium transition text-[11px]">Editar</button>
-                            <button onclick="excluirLivro(${esc(JSON.stringify(tituloObra))})" class="px-2 py-0.5 bg-rose-900 hover:bg-rose-800 text-white rounded font-medium transition text-[11px]">Excluir</button>
+                            <button onclick="abrirModalEditar(colecao[${posicao}])" class="px-2 py-0.5 bg-purple-800 hover:bg-purple-700 text-white rounded font-medium transition text-[11px]">Editar</button>
+                            <button onclick="excluirLivro(colecao[${posicao}])" class="px-2 py-0.5 bg-rose-900 hover:bg-rose-800 text-white rounded font-medium transition text-[11px]">Excluir</button>
                         </div>
                     </td>
                 </tr>`;
@@ -930,11 +940,11 @@
         }
 
         function alternarItemLote(checkbox) {
-            const titulo = checkbox.value;
+            const posicao = Number(checkbox.value);
             if (checkbox.checked) {
-                titulosSelecionadosLote.add(titulo);
+                selecionadosLote.add(posicao);
             } else {
-                titulosSelecionadosLote.delete(titulo);
+                selecionadosLote.delete(posicao);
             }
             atualizarContadorLote();
         }
@@ -944,9 +954,9 @@
             checkboxes.forEach(cb => {
                 cb.checked = masterCheckbox.checked;
                 if (masterCheckbox.checked) {
-                    titulosSelecionadosLote.add(cb.value);
+                    selecionadosLote.add(Number(cb.value));
                 } else {
-                    titulosSelecionadosLote.delete(cb.value);
+                    selecionadosLote.delete(Number(cb.value));
                 }
             });
             atualizarContadorLote();
@@ -954,12 +964,12 @@
 
         function atualizarContadorLote() {
             const contador = document.getElementById('contadorSelecionados');
-            const qtd = titulosSelecionadosLote.size;
+            const qtd = selecionadosLote.size;
             contador.innerText = qtd === 0 ? "Nenhum item selecionado" : `${qtd} item(ns) selecionado(s)`;
         }
 
         async function executarAcaoEmLote() {
-            if (titulosSelecionadosLote.size === 0) {
+            if (selecionadosLote.size === 0) {
                 alert("Selecione pelo menos um título na tabela para aplicar a ação em lote.");
                 return;
             }
@@ -967,7 +977,7 @@
             const categoria = document.getElementById('loteCategoria').value;
             const novoValor = document.getElementById('loteValor').value.trim();
 
-            if (!confirm(`Deseja atualizar a categoria [${categoria}] para "${novoValor}" em ${titulosSelecionadosLote.size} obra(s) selecionada(s)?`)) {
+            if (!confirm(`Deseja atualizar a categoria [${categoria}] para "${novoValor}" em ${selecionadosLote.size} obra(s) selecionada(s)?`)) {
                 return;
             }
 
@@ -975,48 +985,26 @@
             const senhaAdmin = await obterSenha("Aplicar ação em lote");
             if (!senhaAdmin) return;
 
-            let sucessos = 0;
-            for (let titulo of titulosSelecionadosLote) {
-                let obraOriginal = colecao.find(item => item.TITULO === titulo);
-                if (!obraOriginal) continue;
-
-                let payload = {
+            try {
+                const resultado = await postar({
                     senha: senhaAdmin,
                     acao: "lote",
-                    tituloOriginal: titulo,
-                    titulo: titulo,
+                    itens: [...selecionadosLote].map(p => colecao[p]._original),
                     campoAlvo: categoria,
-                    novoValor: novoValor,
-                    formato: obraOriginal.FORMATO || '',
-                    volumes: obraOriginal['VOLUMES (TOTAIS)'] || obraOriginal.VOLUMES || '',
-                    edicao: obraOriginal.EDICAO || '',
-                    ano: obraOriginal.ANO || '',
-                    custo: obraOriginal.CUSTO || '',
-                    adquirido: categoria === 'ADQUIRIDO' ? novoValor : (obraOriginal.ADQUIRIDO || ''),
-                    faltante: categoria === 'FALTANTE' ? novoValor : (obraOriginal.FALTANTE || ''),
-                    porcentagem: obraOriginal.PORCENTAGEM || '',
-                    raridade: obraOriginal.RARIDADE || '',
-                    estiloLiterario: categoria === 'ESTILO LITERÁRIO' ? novoValor : (obraOriginal['ESTILO LITERÁRIO'] || ''),
-                    observacao: categoria === 'OBSERVACAO' ? novoValor : (obraOriginal.OBSERVACAO || ''),
-                    capa: obraOriginal.CAPA || ''
-                };
-
-                try {
-                    let res = await fetch(API_URL, {
-                        method: 'POST',
-                        redirect: 'follow',
-                        body: JSON.stringify(payload)
-                    });
-                    let json = await res.json();
-                    if (json.sucesso) sucessos++;
-                } catch (err) {
-                    console.error("Erro no lote para: " + titulo, err);
+                    novoValor: novoValor
+                });
+                if (!resultado.sucesso) {
+                    alert("Erro na ação em lote: " + (resultado.mensagem || resultado.erro || "Desconhecido"));
+                    return;
                 }
+                alert(`Ação em lote concluída em ${resultado.atualizadas} obra(s).`
+                    + (resultado.falhas.length ? `\nNão encontradas: ${resultado.falhas.join(', ')}` : ''));
+            } catch (err) {
+                console.error(err);
+                alert("Erro ao conectar com a API. Recarregue a página para ver o que foi alterado.");
+                return;
             }
-
-            if (sucessos === 0) limparSenha();
-            alert(`Ação em lote concluída com sucesso em ${sucessos} obra(s)!`);
-            titulosSelecionadosLote.clear();
+            selecionadosLote.clear();
             atualizarContadorLote();
             document.getElementById('loteValor').value = '';
             carregarDados(false);
@@ -1054,6 +1042,7 @@
 
         function abrirModalAdicionar() {
             document.getElementById('modalFormTitle').innerText = "Adicionar Nova Obra";
+            formOriginal = null;
             document.getElementById('bookForm').reset();
             document.getElementById('formIndex').value = "";
             document.getElementById('formPorcentagem').value = "";
@@ -1063,7 +1052,7 @@
 
         function abrirModalEditar(item) {
             document.getElementById('modalFormTitle').innerText = "Editar Obra";
-            let itemOrig = item._original || item;
+            formOriginal = item._original;
             document.getElementById('formIndex').value = item.TITULO || '';
             document.getElementById('formTitulo').value = item.TITULO || '';
             document.getElementById('formFormato').value = item.FORMATO || '';
@@ -1084,6 +1073,8 @@
 
         // Estado do formulário para saber se há algo digitado/alterado que seria perdido ao fechar
         let formInicial = null;
+        // Registro em edição como veio da planilha: o servidor acha a linha por ele (títulos podem se repetir)
+        let formOriginal = null;
         const estadoDoForm = () => JSON.stringify([...document.getElementById('bookForm').elements].map(e => e.type === 'file' ? [...e.files].map(f => f.name).join() : e.value));
         const formAlterado = () => formInicial !== null && estadoDoForm() !== formInicial;
 
@@ -1109,6 +1100,10 @@
         async function salvarLivro(event) {
             event.preventDefault();
             
+            const tituloDigitado = document.getElementById('formTitulo').value.trim();
+            if (!formOriginal && colecao.some(i => normalizar(i.TITULO) === normalizar(tituloDigitado))
+                && !confirm(`Já existe uma obra com o título "${tituloDigitado}". Cadastrar como outra edição?`)) return;
+
             // --- VALIDAÇÃO DE SEGURANÇA ---
             const senhaAdmin = await obterSenha("Salvar alterações");
             if (!senhaAdmin) return;
@@ -1149,22 +1144,17 @@
 
                 const payload = {
                     senha: senhaAdmin,
+                    original: formOriginal,
                     tituloOriginal, titulo, formato, volumes, edicao, ano, custo, adquirido, faltante, porcentagem, raridade, estiloLiterario: estilo, capa, observacao, imagemBase64, nomeArquivo, tipoMime
                 };
 
-                const res = await fetch(API_URL, {
-                    method: 'POST',
-                    redirect: 'follow',
-                    body: JSON.stringify(payload)
-                });
-                const resultado = await res.json();
+                const resultado = await postar(payload);
 
                 if (resultado.sucesso) {
                     alert(resultado.mensagem || "Salvo com sucesso!");
                     fecharModalForm(true);
                     carregarDados(false);
                 } else {
-                    limparSenha();
                     alert("Erro ao salvar: " + (resultado.mensagem || resultado.erro || "Desconhecido"));
                 }
             } catch (err) {
@@ -1176,24 +1166,19 @@
             }
         }
 
-        async function excluirLivro(titulo) {
-            if (confirm(`Deseja realmente excluir "${titulo}" e movê-lo para a lixeira?`)) {
+        async function excluirLivro(item) {
+            const detalhes = [item.FORMATO, item.ANO, item.EDICAO].filter(Boolean).join(", ");
+            if (confirm(`Deseja realmente excluir "${item.TITULO}"${detalhes ? ` (${detalhes})` : ""} e movê-lo para a lixeira?`)) {
                 // --- VALIDAÇÃO DE SEGURANÇA ---
                 const senhaAdmin = await obterSenha("Excluir obra");
                 if (!senhaAdmin) return;
 
                 try {
-                    const res = await fetch(API_URL, {
-                        method: 'POST',
-                        redirect: 'follow',
-                        body: JSON.stringify({ acao: "excluir", titulo: titulo, senha: senhaAdmin })
-                    });
-                    const resultado = await res.json();
+                    const resultado = await postar({ acao: "excluir", titulo: item.TITULO, original: item._original, senha: senhaAdmin });
                     if (resultado.sucesso) {
                         alert("Item excluído com sucesso!");
                         carregarDados(false);
                     } else {
-                        limparSenha();
                         alert("Erro ao excluir: " + (resultado.mensagem || resultado.erro || "Desconhecido"));
                     }
                 } catch (err) {

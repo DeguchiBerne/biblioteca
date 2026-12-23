@@ -103,7 +103,7 @@ function renderizarQualidade(dados) {
     alvo.append(chips);
 
     if (qualidadeFiltro === 'repetido' || qualidadeFiltro === 'identico') {
-        alvo.append(el('p', 'viz-nota', 'Títulos iguais são normais (edições diferentes). Mas editar e excluir usam o título como chave, então a alteração pode atingir a outra obra. Preencher Edição ajuda a diferenciar; a correção definitiva é usar um ID no Apps Script.'));
+        alvo.append(el('p', 'viz-nota', 'Títulos iguais são normais (edições diferentes). Editar e excluir atingem só a obra escolhida. Preencher Edição ajuda a diferenciar.'));
     }
 
     const lista = achados

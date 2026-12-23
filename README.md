@@ -19,6 +19,8 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | `estatisticas.js` / `.css` | Gráficos do painel (feitos em HTML/CSS) |
 | `faltantes.js` | Lista de faltantes ("o que comprar") |
 | `qualidade.js` | Painel de qualidade dos dados |
+| `lixeira.js` | Lista e restaura obras excluídas |
+| `appscript/` | Cópia do código do Apps Script (backend) e testes |
 
 ## Como rodar
 
@@ -43,10 +45,13 @@ Sem isso, a classe nova não terá efeito. A configuração está em `tailwind.c
 
 - A URL do Apps Script fica em `API_URL`, no `common.js`.
 - `GET` devolve a lista de obras. `POST` grava, exclui ou altera em lote e exige a senha de administrador, que é validada no servidor (não está neste repositório).
-- O código do Apps Script não faz parte deste repositório.
+- O código fica em `appscript/`, menos o `Imagens.gs` (upload de capas), que só existe no editor. Editar aqui **não** publica: cole no editor do Apps Script e use Implantar > Gerenciar implantações > editar > Nova versão (mantém a mesma URL).
+- Testes: `node appscript/testes.js`.
+- **Voltar atrás:** na mesma tela, escolha uma versão anterior. A 41 é a original, de antes das mudanças de dezembro de 2026.
+- `CUSTO` é o total pago pela obra ou coleção, não o preço por volume.
 - A última resposta é guardada em `localStorage` (`acervoCache`) para a estante abrir rápido.
 
 ## Pontos de atenção
 
-- Editar e excluir identificam a obra pelo **título**. Obras com o mesmo título podem ser confundidas; o painel de qualidade lista esses casos.
+- Editar, excluir e alterar em lote enviam o registro original completo, e o servidor só grava se ele ainda for igual ao da planilha. Assim, edições com o mesmo título não se confundem.
 - A API pública devolve todos os campos, inclusive custo e observações.
