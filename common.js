@@ -139,3 +139,10 @@ function gravarParametros(valores) {
     const qs = p.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
 }
+
+// PWA: registra o service worker (só funciona em https ou localhost)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker não registrado:', e));
+    });
+}
