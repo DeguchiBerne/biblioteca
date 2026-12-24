@@ -1,0 +1,221 @@
+/* Os dois visuais do site: biblioteca antiga (livros) e banca/locadora dos anos 80-90 (quadrinhos).
+   A classe tema-* vale para a página (no body) ou só para um pedaço (cartão, janela de detalhes). */
+.tema-biblioteca {
+    --fonte-titulo: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --fonte-botao: Georgia, serif;
+    --titulo: #f3d48a;
+    --sombra-titulo: 0 2px 0 #3a1d08, 0 4px 14px #000;
+    --painel: linear-gradient(rgba(38, 20, 9, 0.93), rgba(24, 12, 5, 0.95));
+    --borda: #8a6230;
+    --botao: linear-gradient(#5b2a17, #3b180c);
+    --botao-texto: #f6dfa8;
+    --botao-borda: #b88a3e;
+    --botao-sombra: inset 0 1px 0 rgba(255, 226, 160, 0.35), 0 3px 8px rgba(0, 0, 0, 0.6);
+    --destaque: linear-gradient(#d9b25c, #a87a2a);
+    --destaque-texto: #2a1406;
+    --raio: 4px;
+    --detalhe-fundo: #201108;
+    --papel: #fcf5e6;
+    --papel-ponto: #e6d6b8;
+}
+
+.tema-banca {
+    --fonte-titulo: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Arial Black', sans-serif;
+    --fonte-botao: Verdana, system-ui, sans-serif;
+    --titulo: #ffe14d;
+    --sombra-titulo: 2px 2px 0 #d3127e, 4px 4px 0 #12082b, 0 0 22px rgba(255, 45, 160, 0.6);
+    --painel: linear-gradient(rgba(23, 13, 48, 0.93), rgba(12, 8, 30, 0.95));
+    --borda: #19b9d6;
+    --botao: #b3126c;
+    --botao-texto: #fff;
+    --botao-borda: #ff7cc4;
+    --botao-sombra: 0 4px 0 #5e0638, 0 0 14px rgba(255, 45, 160, 0.35);
+    --destaque: #ffd91a;
+    --destaque-texto: #1a0b33;
+    --raio: 10px;
+    --detalhe-fundo: #1a0f38;
+    --papel: #fffdf2;
+    --papel-ponto: #bfe6f2;
+}
+
+body.tema-biblioteca, body.tema-banca {
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+body.tema-biblioteca {
+    background-color: #140b05;
+    background-image: linear-gradient(rgba(20, 10, 4, 0.5), rgba(14, 7, 3, 0.8)), url('bibliofundo.jpg');
+}
+body.tema-banca {
+    background-color: #0d0820;
+    background-image: linear-gradient(rgba(13, 8, 32, 0.4), rgba(13, 8, 32, 0.75)), url('fundo-banca.jpg');
+}
+
+/* Peças usadas nas páginas */
+.titulo {
+    font-family: var(--fonte-titulo);
+    color: var(--titulo);
+    text-shadow: var(--sombra-titulo);
+    letter-spacing: 0.02em;
+}
+
+.painel {
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+button.painel:hover { filter: brightness(1.25); }
+
+.campo { background: var(--painel); border: 2px solid var(--borda); border-radius: var(--raio); color: #fff; }
+.campo::placeholder { color: #cbd5e1; }
+.campo:focus { outline: 3px solid var(--titulo); outline-offset: 1px; }
+
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    font-family: var(--fonte-botao);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--botao-texto);
+    background: var(--botao);
+    border: 1px solid var(--botao-borda);
+    border-radius: var(--raio);
+    box-shadow: var(--botao-sombra);
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+.botao:hover:not(:disabled) { filter: brightness(1.2); }
+.botao:active:not(:disabled) { transform: translateY(3px); }
+.botao:disabled { opacity: 0.4; cursor: not-allowed; }
+.botao-destaque, .botao[aria-pressed="true"] { background: var(--destaque); color: var(--destaque-texto); }
+.botao:focus-visible, .porta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.filtros { scrollbar-width: none; }
+
+/* Janela de detalhes */
+.detalhe-fundo { background-color: var(--detalhe-fundo); }
+#modalBoxContainer.tema-banca .detalhe-fundo {
+    background-image: radial-gradient(rgba(255, 60, 165, 0.35) 1.5px, transparent 1.6px);
+    background-size: 9px 9px;
+}
+.pagina-livro {
+    background-color: var(--papel);
+    background-image: radial-gradient(var(--papel-ponto) 0.9px, transparent 1px);
+    background-size: 12px 12px;
+}
+.titulo-obra { font-family: Georgia, serif; border-bottom: 1px solid rgba(120, 53, 15, 0.3); padding-bottom: 0.5rem; }
+#modalBoxContainer.tema-banca .titulo-obra {
+    font-family: var(--fonte-titulo);
+    font-weight: 400;
+    background: #ffd91a;
+    border: 3px solid #12082b;
+    box-shadow: 4px 4px 0 #b3126c;
+    padding: 0.4rem 0.7rem;
+}
+
+/* Lombadas: couro escuro com dourado para livro, papel brilhante para gibi */
+.lombada-livro .book-title-vertical { color: #f6dfa8; }
+.lombada-gibi {
+    border-radius: 1px;
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.35), transparent 25%, transparent 70%, rgba(0, 0, 0, 0.35));
+    background-blend-mode: normal;
+}
+.lombada-gibi::before {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: linear-gradient(#fff 0 9px, #111 9px 11px, #ffd91a 11px);
+    box-shadow: none;
+}
+.lombada-gibi::after { bottom: 0; left: 0; right: 0; height: 3px; background: #fff; box-shadow: none; }
+
+.tema-biblioteca .shelf-container-wrapper { background-image: linear-gradient(rgba(110, 58, 20, 0.55), rgba(70, 34, 10, 0.65)), url('textura-madeira.jpg'); }
+
+/* A cor vem da própria capa: um pedacinho dela, muito ampliado, vira o fundo da lombada */
+.lombada-gibi.com-capa {
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.3), transparent 25%, transparent 70%, rgba(0, 0, 0, 0.4)), linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.32)), var(--capa);
+    background-size: auto, auto, 3000% auto;
+    background-position: center, center, 50% 30%;
+}
+.lombada-livro.com-capa {
+    background-image: url('textura-couro.jpg'), var(--capa);
+    background-size: cover, 3000% auto;
+    background-position: center, 50% 30%;
+}
+
+/* Coleção grande: box com a arte da capa na frente */
+.lombada-box {
+    justify-content: space-between;
+    padding: 6px;
+    border: 3px solid #12082b;
+    border-right-width: 9px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 2px var(--titulo), 4px 4px 10px rgba(0, 0, 0, 0.7);
+}
+.lombada-box.com-capa { background-image: linear-gradient(rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0.75)), var(--capa); background-size: cover; background-position: center, center top; background-blend-mode: normal; }
+.lombada-box::before, .lombada-box::after { display: none; }
+.box-selo { align-self: flex-end; background: var(--destaque); color: var(--destaque-texto); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 3px; }
+.box-titulo {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-family: var(--fonte-titulo);
+    font-size: 14px;
+    line-height: 1.15;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+
+/* Expositor de metal da banca no lugar da estante de madeira */
+.tema-banca .shelf-container-wrapper {
+    background: linear-gradient(rgba(28, 18, 58, 0.94), rgba(14, 9, 32, 0.96));
+    border: 4px solid #8b93a7;
+    outline: 2px solid #ff3da5;
+    box-shadow: 0 0 34px rgba(255, 45, 160, 0.45), 0 25px 50px -12px #000;
+    filter: none;
+}
+.tema-banca .shelf {
+    background: repeating-linear-gradient(90deg, rgba(170, 185, 215, 0.16) 0 2px, transparent 2px 34px), linear-gradient(#1b1238, #0d0820);
+    border-image: linear-gradient(#aeb6c8, #596074) 1;
+    border-top-width: 4px;
+    border-bottom-width: 14px;
+    scrollbar-color: #ff3da5 transparent;
+}
+.tema-banca .alavanca-lateral { background: #b3126c; border-color: #ff7cc4; color: #fff; border-radius: 50%; width: 48px; height: 48px; }
+.tema-banca .alavanca-lateral:hover:not(:disabled) { background: #d3127e; }
+
+/* Entrada: duas portas */
+.porta {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: min(58vh, 520px);
+    padding: 1.5rem;
+    text-align: center;
+    border: 3px solid var(--borda);
+    border-radius: var(--raio);
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.porta.tema-biblioteca { background-image: linear-gradient(transparent 25%, rgba(20, 10, 4, 0.94) 72%), url('bibliofundo.jpg'); background-position: center, center 78%; border-radius: 160px 160px 6px 6px; }
+.porta.tema-banca { background-image: linear-gradient(transparent 25%, rgba(13, 8, 32, 0.94) 72%), url('fundo-banca.jpg'); }
+.porta:hover, .porta:focus-visible { transform: translateY(-6px); }
+.porta.tema-biblioteca:hover { box-shadow: 0 0 40px rgba(243, 190, 90, 0.45); }
+.porta.tema-banca:hover { box-shadow: 0 0 40px rgba(255, 45, 160, 0.6); }
+
+@media (max-width: 767px) { .porta { min-height: 300px; } }
+@media (prefers-reduced-motion: reduce) {
+    .porta, .botao { transition: none; }
+    .porta:hover, .porta:focus-visible { transform: none; }
+}

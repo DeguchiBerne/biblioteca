@@ -6,7 +6,7 @@ const SALAS = [
         titulo: /batman|gotham|coringa|mulher-gato|asa noturna|knightfall|longo dia das bruxas/ },
     { id: 'superman', nome: 'Metrópolis', frase: 'O Superman, da morte ao retorno.',
         titulo: /super-? ?homem(?! ?-?aranha)|supe?r?man\b|superboy|supergirl|clark kent|kr[iy]pton/ },
-    { id: 'aranha', nome: 'Teia do Aranha', frase: 'Homem-Aranha, Venom e companhia.',
+    { id: 'aranha', nome: 'O Amigo do Bairro', frase: 'Homem-Aranha, Venom e companhia.',
         titulo: /homem.?aranha|spider.?man|veno[mn]\b|carnage|carnificina/ },
     { id: 'mutantes', nome: 'Escola de Mutantes', frase: 'X-Men, Wolverine e os filhos do átomo.',
         titulo: /\bx-?men|wolverine|mutante|x-?force|x-?factor|excalibur|\bcable\b|gambit|deadpool|era do apocal|fenix/ },

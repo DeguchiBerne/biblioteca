@@ -13,17 +13,8 @@
     <script src="salas.js"></script>
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="tailwind.css">
+    <link rel="stylesheet" href="temas.css">
     <style>
-        body {
-            background-color: #090d16;
-            background-image: 
-                linear-gradient(rgba(9, 13, 22, 0.85), rgba(9, 13, 22, 0.95)), 
-                url('bibliofundo.jpg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
-
         /* Alavancas de Paginação Laterais */
         .alavanca-lateral {
             position: absolute;
@@ -107,47 +98,42 @@
             .capa-abrindo, .card-organizando, #modalDetalhes > div { animation: none; }
         }
 
-        .pagina-livro {
-            background-color: #fcf8f2;
-            background-image: radial-gradient(#e6dbcc 0.75px, transparent 0.75px);
-            background-size: 16px 16px;
-        }
-
         .dobra-livro {
             background: linear-gradient(90deg, rgba(0,0,0,0.15), rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.25));
         }
     </style>
 </head>
-<body class="text-slate-100 min-h-screen p-3 sm:px-6 pb-28 relative">
+<body class="tema-banca text-slate-100 min-h-screen p-3 sm:px-6 pb-28 relative">
     <div class="max-w-7xl mx-auto">
         <header class="mb-6 text-center flex flex-col items-center">
             <div class="w-full sm:w-auto flex justify-start sm:absolute sm:left-6 sm:top-6 mb-4 sm:mb-0">
-                <a href="index.html" class="bg-slate-900 hover:bg-slate-800 text-slate-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2 border border-slate-700">
+                <a href="index.html" class="botao">
                     &larr; Voltar ao Início
                 </a>
             </div>
 
-            <h1 class="text-2xl sm:text-4xl font-bold mb-1 drop-shadow-md">📖 Acervo da Biblioteca</h1>
-            <p class="text-xs sm:text-sm text-slate-300 drop-shadow">Modo de visualização pública para visitantes</p>
+            <h1 id="tituloAla" class="titulo text-3xl sm:text-5xl mb-1">Banca do Berne</h1>
+            <p id="fraseAla" class="text-xs sm:text-sm text-slate-100 drop-shadow"></p>
             
             <div id="stats" class="my-4 w-full max-w-xs">
-                <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-lg shadow-xl text-center backdrop-blur-sm">
-                    <p class="text-[10px] sm:text-xs text-slate-400 uppercase tracking-wider">Obras no Acervo</p>
-                    <p id="stat-total" class="text-xl sm:text-2xl font-bold text-amber-400">0</p>
+                <div class="painel p-3 text-center">
+                    <p class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider">Obras no Acervo</p>
+                    <p id="stat-total" class="titulo text-2xl sm:text-3xl">0</p>
                 </div>
             </div>
 
             <div class="w-full max-w-md mt-2">
                 <input type="text" id="searchInput" aria-label="Pesquisar obras" placeholder="Pesquisar por título, estilo ou edição..." 
-                    class="w-full px-4 py-2.5 rounded-lg bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500 shadow-inner backdrop-blur-sm">
+                    class="campo w-full px-4 py-2.5 text-sm">
             </div>
 
             <div class="flex flex-wrap justify-center gap-2 mt-4">
-                <button type="button" id="btnVer" onclick="alternarVer()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition"></button>
-                <button type="button" onclick="surpreender()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition">🎲 Me surpreenda</button>
+                <button type="button" id="btnAla" onclick="trocarAla()" class="botao"></button>
+                <button type="button" id="btnVer" onclick="alternarVer()" class="botao"></button>
+                <button type="button" onclick="surpreender()" class="botao botao-destaque">🎲 Me surpreenda</button>
             </div>
 
-            <div id="formatFilters" class="flex overflow-x-auto w-full max-w-3xl gap-2 mt-4 pb-2 px-1 justify-start sm:justify-center scrollbar-none"></div>
+            <div id="formatFilters" class="filtros flex sm:flex-wrap overflow-x-auto w-full max-w-3xl gap-2 mt-4 pb-2 px-1 justify-start sm:justify-center"></div>
         </header>
 
         <section id="salas" aria-label="Salas temáticas" class="mb-6"></section>
@@ -156,8 +142,8 @@
 
         <div id="estanteContainer" class="hidden shelf-container-wrapper">
             <!-- Alavancas laterais de paginação -->
-            <button id="btnAnterior" aria-label="Livros anteriores" onclick="mudarPagina(-1)" class="alavanca-lateral alavanca-esq" title="Livros Anteriores">◀</button>
-            <button id="btnProximo" aria-label="Próximos livros" onclick="mudarPagina(1)" class="alavanca-lateral alavanca-dir" title="Próximos Livros">▶</button>
+            <button id="btnAnterior" aria-label="Obras anteriores" onclick="mudarPagina(-1)" class="alavanca-lateral alavanca-esq" title="Obras anteriores">◀&#xFE0E;</button>
+            <button id="btnProximo" aria-label="Próximas obras" onclick="mudarPagina(1)" class="alavanca-lateral alavanca-dir" title="Próximas obras">▶&#xFE0E;</button>
 
             <div class="text-xs text-amber-100 mb-4 italic text-center sm:text-left flex flex-col sm:flex-row items-center justify-between px-2 drop-shadow border-b border-amber-900/40 pb-2 gap-1">
                 <span id="status-exibicao">Carregando status do acervo...</span>
@@ -167,8 +153,8 @@
             <div id="prateleirasWrapper" class="space-y-6"></div>
 
             <nav aria-label="Páginas da estante" class="flex justify-center gap-3 mt-6">
-                <button type="button" id="btnAnteriorFim" onclick="mudarPagina(-1)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition disabled:opacity-40">&larr; Anterior</button>
-                <button type="button" id="btnProximoFim" onclick="mudarPagina(1)" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition disabled:opacity-40">Próxima &rarr;</button>
+                <button type="button" id="btnAnteriorFim" onclick="mudarPagina(-1)" class="botao">&larr; Anterior</button>
+                <button type="button" id="btnProximoFim" onclick="mudarPagina(1)" class="botao">Próxima &rarr;</button>
             </nav>
         </div>
     </div>
@@ -178,7 +164,7 @@
     </footer>
 
     <div id="modalDetalhes" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-2 sm:p-4">
-        <div id="modalBoxContainer" class="border-2 rounded-lg max-w-4xl w-full overflow-hidden shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] relative transition-all duration-300">
+        <div id="modalBoxContainer" class="detalhe-fundo border-2 rounded-lg max-w-4xl w-full overflow-hidden shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] relative transition-all duration-300">
             <button type="button" aria-label="Fechar" onclick="fecharModal()" class="absolute top-3 right-3 text-slate-200 hover:text-white bg-black/50 hover:bg-black/80 rounded-full w-8 h-8 flex items-center justify-center font-bold transition z-30">✕</button>
             <div id="modalConteudo" class="grid grid-cols-1 md:grid-cols-2 max-h-[90vh] overflow-y-auto relative"></div>
             <div class="hidden md:block absolute top-0 bottom-0 left-1/2 w-6 -ml-3 pointer-events-none dobra-livro z-20"></div>
@@ -195,6 +181,7 @@
         let ver = verPadrao;
         const andaresPorEstante = 4; // 4 prateleiras por visualização
         const itensPorPrateleira = 25; // 25 livros por prateleira
+        const minimoBox = 10; // a partir de 10 edições a coleção vira um box
         const itensPorPagina = andaresPorEstante * itensPorPrateleira; // 100 títulos por página
 
         const fontesDisponiveis = [
@@ -203,11 +190,31 @@
             'ui-monospace, SFMono-Regular, monospace'
         ];
 
-        function gerarCorAleatoria(seed) {
-            const hue = (seed * 137.5) % 360; 
-            const saturation = 45 + (seed % 35); 
-            const lightness = 28 + (seed % 22);  
-            return `hsl(${Math.round(hue)}, ${Math.round(saturation)}%, ${Math.round(lightness)}%)`;
+        const ehLivro = item => normalizar(item.formato) === 'livro';
+        const couros = ['#a8433a', '#4c8259', '#456a9e', '#96602f', '#87496f', '#7a6a58', '#b5842f'];
+
+        // Livro ganha cor de couro antigo; quadrinho, cor viva de banca
+        function corDaLombada(seed, item) {
+            if (ehLivro(item)) return couros[seed % couros.length];
+            return `hsl(${Math.round((seed * 137.5) % 360)}, ${70 + (seed % 25)}%, ${34 + (seed % 12)}%)`;
+        }
+
+        const naBiblioteca = () => salaAtual?.id === 'livros' || formatoSelecionado.toLowerCase() === 'livro';
+
+        function aplicarTema() {
+            const antiga = naBiblioteca();
+            document.body.classList.toggle('tema-biblioteca', antiga);
+            document.body.classList.toggle('tema-banca', !antiga);
+            document.getElementById('tituloAla').innerText = antiga ? 'Biblioteca do Berne' : 'Banca do Berne';
+            document.getElementById('fraseAla').innerText = antiga ? 'Livros de capa de couro, poeira e lamparina.' : 'Gibis, neon e fliperama, como nos anos 80 e 90.';
+            document.getElementById('btnAla').innerText = antiga ? '🕹️ Ir para a banca' : '📜 Ir para a biblioteca';
+        }
+
+        function trocarAla() {
+            const paraBanca = naBiblioteca();
+            entrarNaSala(paraBanca ? '' : 'livros');
+            if (paraBanca) selecionarFiltro('quadrinhos');
+            document.getElementById('btnAla').focus({ preventScroll: true });
         }
 
         async function carregarDados() {
@@ -234,7 +241,7 @@
         if (obraDaUrl) {
             const obra = colecao.find(o => String(o.titulo).trim() === obraDaUrl); // shortcut: edições de mesmo título abrem a primeira; usar um código por obra se a planilha ganhar um
             obraDaUrl = '';
-            if (obra) abrirModalLivro(obra, obra.capa, '#78350f');
+            if (obra) abrirModalLivro(obra, obra.capa, '#b88a3e');
         }
       });
     } catch (error) {
@@ -258,15 +265,17 @@
                 formatosMap[fmt] = (formatosMap[fmt] || 0) + 1;
             });
 
-            let htmlBotoes = `<button data-format="todos" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">Todos (${dados.length})</button>`;
+            let htmlBotoes = `<button data-format="todos" class="filtro-btn botao shrink-0">Todos (${dados.length})</button>`;
             
+            const quadrinhos = dados.filter(o => !ehLivro(o)).length;
+            htmlBotoes += `<button data-format="quadrinhos" class="filtro-btn botao shrink-0">Quadrinhos (${quadrinhos})</button>`;
             for (let [fmt, qtd] of Object.entries(formatosMap)) {
-                htmlBotoes += `<button data-format="${esc(fmt)}" class="filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm">${esc(fmt)} (${qtd})</button>`;
+                htmlBotoes += `<button data-format="${esc(fmt)}" class="filtro-btn botao shrink-0">${esc(fmt)} (${qtd})</button>`;
             }
             container.innerHTML = htmlBotoes;
 
             // Formato vindo da URL que não existe mais no acervo é descartado
-            if (formatoSelecionado && formatoSelecionado !== 'todos' && !Object.keys(formatosMap).some(f => f.toLowerCase() === formatoSelecionado.toLowerCase())) {
+            if (formatoSelecionado && !['todos', 'quadrinhos'].includes(formatoSelecionado) && !Object.keys(formatosMap).some(f => f.toLowerCase() === formatoSelecionado.toLowerCase())) {
                 formatoSelecionado = '';
             }
             pintarFiltros();
@@ -295,11 +304,7 @@
         function pintarFiltros() {
             document.querySelectorAll('.filtro-btn').forEach(b => {
                 const fmtBtn = b.getAttribute('data-format');
-                if (fmtBtn.toLowerCase() === formatoSelecionado.toLowerCase() && formatoSelecionado !== '') {
-                    b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white transition-all shadow";
-                } else {
-                    b.className = "filtro-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 transition-all backdrop-blur-sm";
-                }
+                b.setAttribute('aria-pressed', formatoSelecionado !== '' && fmtBtn.toLowerCase() === formatoSelecionado.toLowerCase());
             });
         }
 
@@ -309,29 +314,31 @@
             const area = document.getElementById('salas');
             if (salaAtual) {
                 area.innerHTML = `
-                    <div class="max-w-3xl mx-auto text-center bg-slate-900/90 border border-amber-700 rounded-lg p-4">
-                        <h2 class="text-xl sm:text-2xl font-serif font-bold text-amber-300">${esc(salaAtual.nome)}</h2>
+                    <div class="max-w-3xl mx-auto text-center painel p-4">
+                        <h2 class="titulo text-2xl sm:text-3xl">${esc(salaAtual.nome)}</h2>
                         <p class="text-sm text-slate-200 mt-1">${esc(salaAtual.frase)}</p>
-                        <button type="button" onclick="entrarNaSala('')" class="mt-3 px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">&larr; Todas as salas</button>
+                        <button type="button" onclick="entrarNaSala('')" class="botao mt-3">&larr; Todas as salas</button>
                     </div>`;
                 return;
             }
-            area.innerHTML = '<h2 class="text-center text-sm text-amber-300 font-semibold mb-3">Escolha uma sala ou explore a estante inteira</h2><div class="flex lg:grid lg:grid-cols-8 gap-3 overflow-x-auto pb-2">'
+            area.innerHTML = '<h2 class="titulo text-center text-lg mb-3">Escolha uma sala ou explore a estante inteira</h2><div class="flex lg:grid lg:grid-cols-8 gap-3 overflow-x-auto pb-2">'
                 + SALAS.map(sala => {
                     const obras = colecao.filter(o => salaContem(sala, o));
                     if (!obras.length) return '';
                     const capas = obras.filter(o => temCapa(o) && !ehErotico(o));
                     const tres = [0, 1, 2].map(i => capas[Math.floor(i * capas.length / 3)]).filter((o, i, a) => o && a.indexOf(o) === i);
-                    return `<button type="button" onclick="entrarNaSala('${sala.id}')" class="card-sala shrink-0 w-36 lg:w-auto bg-slate-900/90 hover:bg-slate-800 border border-slate-700 rounded-lg p-3 text-center transition">
+                    return `<button type="button" onclick="entrarNaSala('${sala.id}')" class="card-sala painel ${sala.id === 'livros' ? 'tema-biblioteca' : ''} shrink-0 w-36 lg:w-auto p-3 text-center transition">
                         <span class="flex justify-center h-24 mb-2">${tres.map((o, i) => `<img src="${esc(miniatura(o.capa))}" alt="" loading="lazy" class="w-14 h-20 object-cover rounded shadow border border-black/50" style="margin-left:${i ? -22 : 0}px; transform:rotate(${(i - 1) * 7}deg)">`).join('')}</span>
                         <span class="block text-xs font-bold text-slate-100">${esc(sala.nome)}</span>
-                        <span class="block text-[11px] text-slate-400">${obras.length} obras</span>
+                        <span class="block text-[11px] text-slate-300">${obras.length} obras</span>
                     </button>`;
                 }).join('') + '</div>';
         }
 
         function entrarNaSala(id) {
             salaAtual = SALAS.find(s => s.id === id) || null;
+            formatoSelecionado = ''; // a sala mostra tudo o que é dela
+            pintarFiltros();
             paginaAtual = 0;
             desenharSalas();
             aplicarFiltros();
@@ -373,7 +380,7 @@
                 const formatoItem = item.formato ? item.formato.toString().trim() : 'Indefinido';
                 
                 const matchTexto = termoBusca === '' || titulo.includes(termoBusca);
-                const matchFormato = formatoSelecionado === '' || formatoSelecionado === 'todos' || formatoItem.toLowerCase() === formatoSelecionado.toLowerCase();
+                const matchFormato = formatoSelecionado === '' || formatoSelecionado === 'todos' || (formatoSelecionado === 'quadrinhos' && !ehLivro(item)) || formatoItem.toLowerCase() === formatoSelecionado.toLowerCase();
 
                 return matchTexto && matchFormato && (!salaAtual || salaContem(salaAtual, item));
             });
@@ -382,6 +389,7 @@
         function aplicarFiltros() {
             const statusExibicao = document.getElementById('status-exibicao');
             const filtrados = filtrar();
+            aplicarTema();
             document.getElementById('btnVer').innerText = ver === 'capas' ? '📚 Ver lombadas' : '🖼️ Ver capas';
 
             const totalPaginas = Math.max(1, Math.ceil(filtrados.length / itensPorPagina));
@@ -392,9 +400,9 @@
             const dadosPagina = filtrados.slice(inicio, fim);
 
             if (filtrados.length > 0) {
-                statusExibicao.innerHTML = `Mostrando livros <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> (Página ${paginaAtual + 1} de ${totalPaginas})`;
+                statusExibicao.innerHTML = `Mostrando obras <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> (Página ${paginaAtual + 1} de ${totalPaginas})`;
             } else {
-                statusExibicao.innerText = `Nenhum livro encontrado com os critérios informados.`;
+                statusExibicao.innerText = `Nenhuma obra encontrada com os critérios informados.`;
             }
 
             document.getElementById('btnAnterior').disabled = document.getElementById('btnAnteriorFim').disabled = paginaAtual === 0;
@@ -415,7 +423,7 @@
             const grade = document.createElement('div');
             grade.className = 'grade-capas';
             dados.forEach((item, i) => {
-                const cor = gerarCorAleatoria(i * 149 + 31);
+                const cor = corDaLombada(i * 149 + 31, item);
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'card-capa text-center';
@@ -467,19 +475,31 @@
             const seed = ((paginaIndex + 1) * 97 + andar * 73) ^ (indexIndice * 149 + 31);
             const altFator = Math.round(138 + ((seed % 15) * 6)); 
             const tamanhoLetra = 11 + (seed % 3);
-            const familiaFonte = fontesDisponiveis[seed % fontesDisponiveis.length];
+            const familiaFonte = ehLivro(item) ? 'Georgia, serif' : fontesDisponiveis[seed % fontesDisponiveis.length];
 
             const temCapaValida = item.capa && item.capa.toString().startsWith('http');
             const capaUrl = temCapaValida ? item.capa : '';
-            const corAleatoriaLombada = gerarCorAleatoria(seed);
+            const corAleatoriaLombada = corDaLombada(seed, item);
 
             const spine = document.createElement('div');
-            spine.className = 'book-spine';
+            spine.className = `book-spine ${ehLivro(item) ? 'lombada-livro' : 'lombada-gibi'}`;
             spine.style.backgroundColor = corAleatoriaLombada;
             spine.style.height = `${altFator}px`;
             spine.style.width = `${larguraCalculada}px`;
 
-            tornarClicavel(spine, volumesTexto ? `${titulo}, volumes: ${volumesTexto}` : titulo);
+            if (temCapaValida) {
+                spine.classList.add('com-capa');
+                spine.style.setProperty('--capa', `url("${miniatura(capaUrl).replace(/["\\\n]/g, encodeURIComponent)}")`);
+            }
+            const ehBox = qtdAdquirida >= minimoBox;
+            if (ehBox) {
+                spine.classList.add('lombada-box');
+                if (ehErotico(item)) spine.classList.remove('com-capa');
+                spine.style.height = '190px';
+                spine.style.width = `${Math.min(100 + qtdAdquirida, 160)}px`;
+            }
+
+            tornarClicavel(spine, ehBox ? `Box ${titulo}, ${qtdAdquirida} edições` : volumesTexto ? `${titulo}, volumes: ${volumesTexto}` : titulo);
             spine.addEventListener('click', async () => {
                 if (spine.style.visibility === 'hidden') return; // já está saindo
                 await tirarDaEstante(spine);
@@ -487,7 +507,10 @@
                 abrirModalLivro(item, capaUrl, corAleatoriaLombada);
             });
 
-            spine.innerHTML = `
+            spine.innerHTML = ehBox ? `
+                <div class="box-selo">${qtdAdquirida} edições</div>
+                <div class="box-titulo" title="${esc(titulo)}">${esc(titulo)}</div>
+            ` : `
                 <div></div>
                 <div class="book-title-vertical" title="${esc(titulo)}" style="font-size: ${tamanhoLetra}px; font-family: ${familiaFonte}; max-height: ${altFator - 50}px;">${esc(titulo)}</div>
                 <div class="text-center text-amber-100 font-semibold truncate z-10" style="font-size: ${Math.max(tamanhoLetra - 1, 9)}px;" title="${esc(volumesTexto)}">${esc(volumesTexto)}</div>
@@ -503,7 +526,7 @@
             if (dados.length === 0) {
                 wrapper.innerHTML = `
                     <div class="shelf p-8 text-center text-slate-300 italic text-sm justify-center">
-                        Nenhum livro nesta estante.
+                        Nenhuma obra nesta estante.
                     </div>
                 `;
                 return;
@@ -587,18 +610,19 @@
             gravarEstado();
             const conteudo = document.getElementById('modalConteudo');
 
-            modalBox.style.backgroundColor = '#150c07';
+            modalBox.classList.toggle('tema-biblioteca', ehLivro(item));
+            modalBox.classList.toggle('tema-banca', !ehLivro(item));
             modalBox.style.borderColor = corBase;
 
             const temCapaReal = capaUrl && capaUrl.startsWith('http');
             const imagemExibida = temCapaReal ? capaUrl : 'https://placehold.co/300x450/1e293b/cbd5e1?text=Biblioteca';
 
             let paginaEsquerda = `
-                <div class="p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner" style="background-color: #201108;">
+                <div class="detalhe-fundo p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner">
                     <div class="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none"></div>
                     <div class="relative capa-abrindo">${seloCapa(capaUrl)}<img src="${esc(imagemExibida)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra"></div>
                     <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.formato || 'Acervo')}</span>
-                    <button type="button" onclick="compartilhar(this)" class="relative mt-3 px-4 py-2 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition">Compartilhar esta obra</button>
+                    <button type="button" onclick="compartilhar(this)" class="botao botao-destaque relative mt-3">Compartilhar esta obra</button>
                 </div>
             `;
 
@@ -606,7 +630,7 @@
                 <div class="pagina-livro p-5 sm:p-7 flex flex-col justify-between text-slate-900 shadow-inner overflow-y-auto max-h-[85vh]">
                     <div class="space-y-3">
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 border-b border-amber-900/20 pb-2">${esc(item.titulo || 'Sem Título')}</h2>
+                            <h2 class="titulo-obra text-xl sm:text-2xl font-bold text-slate-900">${esc(item.titulo || 'Sem Título')}</h2>
                         </div>
 
                         <div class="space-y-2 text-xs sm:text-sm">
@@ -671,6 +695,7 @@
         let obraDaUrl = (params.get('obra') || '').trim();
         paginaAtual = Math.max((parseInt(params.get('p')) || 1) - 1, 0);
 
+        aplicarTema();
         carregarDados();
     </script>
 </body>
