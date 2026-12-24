@@ -174,6 +174,7 @@ function renderizarEstatisticas(dados) {
 
     const total = dados.length;
     const pct = item => parseInt(item.PORCENTAGEM) || 0;
+    const semAdquirido = item => String(item.ADQUIRIDO ?? '').trim() === '';
 
     // Cartões de resumo
     const completas = dados.filter(i => pct(i) >= 100).length;
@@ -224,14 +225,15 @@ function renderizarEstatisticas(dados) {
         { rotulo: '100% (completas)', teste: p => p >= 100, cor: 'var(--ord-4)' },
         { rotulo: '50% a 99%', teste: p => p >= 50 && p < 100, cor: 'var(--ord-3)' },
         { rotulo: '1% a 49%', teste: p => p >= 1 && p < 50, cor: 'var(--ord-2)' },
-        { rotulo: '0% ou sem total informado', teste: p => p < 1, cor: 'var(--ord-1)' }
+        { rotulo: '0% ou sem total informado', teste: p => p < 1, cor: 'var(--ord-1)' },
+        { rotulo: 'Adquirido não informado', cor: 'var(--outros)' }
     ];
     grade.append(criarGrafico({
         titulo: 'Completude das coleções',
         nota: 'Obras por faixa de porcentagem de volumes adquiridos',
         tipo: 'barras',
         linhas: total ? faixas.map(f => {
-            const n = dados.filter(i => f.teste(pct(i))).length;
+            const n = dados.filter(i => f.teste ? !semAdquirido(i) && f.teste(pct(i)) : semAdquirido(i)).length;
             return { rotulo: f.rotulo, valor: n, valorTexto: numero(n), detalhe: `${Math.round(n / total * 100)}% das obras`, cor: f.cor };
         }) : [],
         vazio: 'Nenhuma obra cadastrada.',
