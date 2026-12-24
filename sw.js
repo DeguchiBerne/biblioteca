@@ -3,13 +3,13 @@
 // A API e o resto (outros domínios) passam direto
 // (a lista de livros já é guardada pelo common.js em localStorage).
 // Ao adicionar ou renomear arquivos, atualize ARQUIVOS e aumente VERSAO.
-const VERSAO = 'v10';
+const VERSAO = 'v11';
 const CACHE = 'biblioteca-' + VERSAO;
 const ARQUIVOS = [
     'index.html', 'acervo.html', 'admin.html', 'manifest.json',
     'common.js', 'capas.json', 'estatisticas.js', 'faltantes.js', 'qualidade.js', 'lixeira.js', 'album.js', 'salas.js', 'berninho.js',
     'tailwind.css', 'temas.css', 'estatisticas.css',
-    'FAVCON.jpg', 'bibliofundo.jpg', 'fundo-banca.jpg', 'background_image_admin.jpg', 'AREARESTRITA.jpg', 'VISITANTE.jpg',
+    'FAVCON.jpg', 'bibliofundo.jpg', 'fundo-banca.jpg', 'AREARESTRITA.jpg', 'VISITANTE.jpg',
     'moveis/estante-topo.jpg', 'moveis/estante-prateleira.jpg', 'moveis/estante-base.jpg',
     'moveis/banca-topo.jpg', 'moveis/banca-prateleira.jpg', 'moveis/banca-base.jpg',
     'berninho/biblioteca.webp', 'berninho/banca.webp',
