@@ -23,6 +23,7 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | `qualidade.js` | Painel de qualidade dos dados |
 | `capas.json` | Capas achadas na internet (título → URL da imagem em lojas e editoras). Aparecem com o aviso "Imagem da internet"; foto enviada pelo painel (Drive) aparece como "Foto real". Usada só quando a CAPA da planilha está vazia; para trocar uma, cadastre a capa no painel. A chave `Título#número` vale para uma edição do álbum |
 | `salas.js` | Salas temáticas da estante: nome, frase e regra de cada uma. Teste: `node salas.teste.js` |
+| `colecoes.js` | Obras que são volumes da mesma coleção e viram um box só na estante. Teste: `node colecoes.teste.js` |
 | `lixeira.js` | Lista e restaura obras excluídas |
 | `appscript/` | Cópia do código do Apps Script (backend) e testes |
 
