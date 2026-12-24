@@ -158,3 +158,15 @@
     transform: translateY(-8px);
     z-index: 10;
 }
+
+/* Barra de rolagem da prateleira na cor da madeira */
+.shelf {
+    scrollbar-width: thin;
+    scrollbar-color: #78350f transparent;
+}
+
+/* No computador as setas de página ficam fora da moldura: a moldura não pode cortá-las */
+@media (min-width: 961px) {
+    .shelf-container-wrapper { overflow: visible; }
+    .shelf { min-width: 0; }
+}

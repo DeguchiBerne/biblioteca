@@ -65,6 +65,8 @@ async function postar(dados) {
 // Capas encontradas na internet (capas.json: título -> URL). A capa cadastrada na planilha sempre vence.
 let capasDaInternet = {};
 const capaDe = (titulo, capa) => String(capa || '').startsWith('http') ? capa : (capasDaInternet[String(titulo ?? '').trim()] || capa || '');
+// Versão pequena (200px) da capa, nas lojas que oferecem; nas outras, a própria capa
+const miniatura = url => String(url).replace(/(\.vtex(?:assets|img)\.com(?:\.br)?\/arquivos\/ids\/\d+)\//, '$1-200-auto/');
 // Foto enviada pelo painel fica no Drive; qualquer outro endereço é imagem da internet.
 const ehFotoReal = url => /^https:\/\/(lh\d+\.googleusercontent|drive\.google)\.com\//.test(url);
 const seloCapa = url => !String(url || '').startsWith('http') ? '' : ehFotoReal(url)
