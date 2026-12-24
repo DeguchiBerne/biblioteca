@@ -12,75 +12,31 @@
     <script src="common.js"></script>
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="tailwind.css">
-    <style>
-        /* Background geral da página com a imagem do GitHub e transparência */
-        body {
-            background-color: #0f172a;
-            background-image: 
-                linear-gradient(rgba(15, 23, 42, 0.80), rgba(15, 23, 42, 0.88)), 
-                url('bibliofundo.jpg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
-
-        /* Efeito de vidro fosco para os cartões de acesso */
-        .card-portal {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .card-portal:hover {
-            transform: translateY(-6px) scale(1.02);
-            border-color: rgba(99, 102, 241, 0.5);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 25px rgba(99, 102, 241, 0.2);
-        }
-    </style>
+    <link rel="stylesheet" href="temas.css">
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col justify-between p-4 sm:p-6">
+<body class="tema-biblioteca text-slate-100 min-h-screen flex flex-col justify-between p-4 sm:p-6">
 
-    <!-- Cabeçalho Principal -->
-    <header class="text-center pt-8 sm:pt-12">
-        <h1 class="text-3xl sm:text-5xl font-bold mb-3 drop-shadow-md">📚 Biblioteca do Berne</h1>
-        <p class="text-sm sm:text-base text-slate-300 drop-shadow max-w-lg mx-auto">
-            Seja bem-vindo ao sistema de gerenciamento e exposição do acervo pessoal. Escolha o modo de acesso abaixo:
-        </p>
+    <header class="text-center pt-4 sm:pt-8">
+        <h1 class="titulo text-4xl sm:text-6xl mb-3">Biblioteca do Berne</h1>
+        <p class="text-sm sm:text-base text-slate-100 drop-shadow max-w-lg mx-auto">Uma coleção, duas portas. Por qual você entra?</p>
     </header>
 
-    <!-- Área de Seleção (2 Portais) -->
-    <main class="max-w-4xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-8">
-        
-        <!-- Opção 1: Acervo (Visitante) -->
-        <a href="acervo.html" class="card-portal rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center group">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-indigo-500/30 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-inner overflow-hidden bg-indigo-900/20">
-                <!-- Arte do Visitante -->
-                <img src="VISITANTE.jpg" alt="Ícone Visitante" class="w-full h-full object-cover">
-            </div>
-            <h2 class="text-xl sm:text-2xl font-bold text-white mb-2 group-hover:text-indigo-400 transition-colors">Modo Visitante</h2>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-                Explore a estante virtual, visualize as obras cadastradas, pesquise títulos e navegue livremente pelo acervo.
-            </p>
-            <span class="mt-auto inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-indigo-400 group-hover:translate-x-1 transition-transform">
-                Acessar Acervo &rarr;
-            </span>
-        </a>
-
-        <!-- Opção 2: Área Restrita (Gestão) -->
-        <a href="admin.html" class="card-portal rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center group">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-amber-500/30 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-inner overflow-hidden bg-amber-900/20">
-                <!-- Arte da Área Restrita -->
-                <img src="AREARESTRITA.jpg" alt="Ícone Admin" class="w-full h-full object-cover">
-            </div>
-            <h2 class="text-xl sm:text-2xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors">Área Restrita</h2>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-                Painel de controle restrito. Adicione novos itens, substitua capas, gerencie dados e acompanhe estatísticas gerais.
-            </p>
-            <span class="mt-auto inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-400 group-hover:translate-x-1 transition-transform">
-                Entrar no Painel &rarr;
-            </span>
-        </a>
-
+    <main class="max-w-5xl w-full mx-auto my-auto py-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <a href="acervo.html?sala=livros" class="porta tema-biblioteca">
+                <h2 class="titulo text-3xl sm:text-4xl mb-2">Biblioteca Antiga</h2>
+                <p class="text-sm text-slate-100 mb-4 max-w-xs">Os livros, em estantes de madeira, couro e luz de lamparina.</p>
+                <span class="botao">Abrir a porta &rarr;</span>
+            </a>
+            <a href="acervo.html?formato=quadrinhos" class="porta tema-banca">
+                <h2 class="titulo text-3xl sm:text-4xl mb-2">Banca &amp; Fliperama</h2>
+                <p class="text-sm text-slate-100 mb-4 max-w-xs">Os quadrinhos, numa banca com locadora e fliperama dos anos 80 e 90.</p>
+                <span class="botao">Aperte Start &rarr;</span>
+            </a>
+        </div>
+        <p class="text-center mt-6">
+            <a href="admin.html" class="botao"><img src="AREARESTRITA.jpg" alt="" class="w-6 h-6 rounded object-cover">Área restrita</a>
+        </p>
     </main>
 
     <!-- Rodapé -->

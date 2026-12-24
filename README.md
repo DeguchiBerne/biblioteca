@@ -16,6 +16,7 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 |---|---|
 | `common.js` | URL da API, escape de HTML, contagem de volumes, busca sem acento, cache local, diálogo de senha, helpers de acessibilidade e de filtros na URL |
 | `estante.css` | Visual da estante (prateleiras e lombadas) |
+| `temas.css` | Os dois visuais: biblioteca antiga (livros) e banca/fliperama (quadrinhos) |
 | `estatisticas.js` / `.css` | Gráficos do painel (feitos em HTML/CSS) |
 | `faltantes.js` | Lista de faltantes ("o que comprar") |
 | `qualidade.js` | Painel de qualidade dos dados |
