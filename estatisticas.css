@@ -1,16 +1,16 @@
-/* Gráficos do painel admin (tema escuro; cores validadas com validate_palette.js sobre #0f172a) */
+/* Gráficos do painel admin (tema escuro; cores validadas com validate_palette.js sobre #201108) */
 .viz {
-  --surface-1: #0f172a;
+  --surface-1: #201108;
   --text-primary: #efefef;
-  --text-secondary: #9c9c9c;
-  --grid: #303030;
-  --axis: #474747;
-  --series-1: #338ced;
-  --outros: #64748b;
-  --ord-1: #1757ac; /* rampa ordinal: degrau 600 -> 300 */
-  --ord-2: #2370cd;
-  --ord-3: #338ced;
-  --ord-4: #6aabf1;
+  --text-secondary: #c4b29a;
+  --grid: #3d2a1a;
+  --axis: #5c432c;
+  --series-1: #d28e05;
+  --outros: #8a7a66;
+  --ord-1: #a3600f; /* rampa ordinal */
+  --ord-2: #c67d17;
+  --ord-3: #e09b30;
+  --ord-4: #f3bf62;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -65,10 +65,10 @@
 .viz-tabela td { color: var(--text-primary); padding: 4px 8px; border-bottom: 1px solid var(--grid); }
 
 /* Dica (tooltip) */
-.viz-dica { position: fixed; z-index: 70; background: #1e293b; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; font-family: system-ui, sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.viz-dica { position: fixed; z-index: 70; background: #2c1a0d; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; font-family: system-ui, sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
 .viz-dica[hidden] { display: none; }
 .viz-dica strong { color: #efefef; font-size: 14px; }
-.viz-dica span { color: #9c9c9c; font-size: 11px; }
+.viz-dica span { color: #c4b29a; font-size: 11px; }
 
 /* Lista de faltantes */
 .viz-faltantes-resumo { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-primary); font-size: 13px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -79,5 +79,5 @@
 .viz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .viz-chip { font-size: 12px; color: var(--text-secondary); background: transparent; border: 1px solid var(--axis); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 .viz-chip:hover { color: var(--text-primary); }
-.viz-chip[aria-pressed="true"] { color: #fff; background: var(--ord-2); border-color: var(--ord-2); }
+.viz-chip[aria-pressed="true"] { color: var(--destaque-texto); background: var(--destaque); border-color: var(--botao-borda); }
 .viz-rolagem .viz-tabela td.viz-quebra { white-space: normal; max-width: 420px; }

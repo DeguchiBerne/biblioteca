@@ -6,7 +6,7 @@
     <title>Painel de Controle e Gestão - Biblioteca</title>
     <link rel="icon" type="image/jpeg" href="FAVCON.jpg?v=2">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#140b05">
     <link rel="apple-touch-icon" href="icon-192.png?v=2">
     <link rel="stylesheet" href="estatisticas.css">
     <script src="common.js"></script>
@@ -19,17 +19,9 @@
     <link rel="stylesheet" href="tailwind.css">
     <link rel="stylesheet" href="temas.css">
     <style>
-        body {
-            background-color: #0c0a1d;
-            color: #f3e8ff;
-            font-family: ui-sans-serif, system-ui, sans-serif;
-            background-image: 
-                linear-gradient(rgba(9, 13, 22, 0.85), rgba(9, 13, 22, 0.95)), 
-            url('background_image_admin.jpg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-        }
+        /* Fundo dividido como nos ícones: metade biblioteca, metade banca */
+        body::before, body::after { content: ''; position: fixed; inset: 0 50% 0 0; z-index: -1; background: linear-gradient(rgba(20, 10, 4, 0.6), rgba(14, 7, 3, 0.85)), url('bibliofundo.jpg') center / cover; }
+        body::after { inset: 0 0 0 50%; background-image: linear-gradient(rgba(13, 8, 32, 0.5), rgba(13, 8, 32, 0.8)), url('fundo-banca.jpg'); }
 
         table {
             table-layout: fixed;
@@ -57,28 +49,29 @@
             height: 100%;
         }
         .resizer:hover, .resizing {
-            background-color: rgba(168, 85, 247, 0.6);
+            background-color: rgba(243, 212, 138, 0.6);
         }
     </style>
 </head>
-<body class="min-h-screen p-4 sm:p-6 pb-28 relative text-slate-100">
+<body class="tema-biblioteca min-h-screen p-4 sm:p-6 pb-28 relative text-slate-100">
     <div class="max-w-7xl mx-auto">
         <!-- Cabeçalho Administrativo Centralizado com Botão de Retorno -->
-        <header class="mb-6 text-center flex flex-col items-center border-b border-purple-900/50 pb-6 relative">
+        <header class="mb-6 text-center flex flex-col items-center border-b border-amber-700/50 pb-6 relative">
             <div class="w-full flex justify-between items-center sm:absolute sm:left-0 sm:top-0 mb-4 sm:mb-0">
-                <a href="index.html" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2 border border-purple-900/40">
+                <a href="index.html" class="botao">
                     &larr; Voltar para Início
                 </a>
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-bold text-purple-100 flex items-center gap-2 justify-center">
-                🔮 Painel de Gestão Avançado
+            <h1 class="titulo text-2xl sm:text-3xl font-bold flex items-center gap-2 justify-center">
+                <img src="icon-192.png?v=2" alt="" class="w-12 h-12 rounded-lg">
+                Painel de Gestão Avançado
             </h1>
-            <p class="text-xs text-purple-300/70 mt-1">Central exclusiva de controle e ações em lote</p>
+            <p class="text-xs text-amber-200/70 mt-1">Central exclusiva de controle e ações em lote</p>
             
             <!-- Botões de Alternância de Visão no Topo -->
             <div class="flex items-center gap-3 mt-4">
-            <a href="acervo.html" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2 border border-purple-900/40">
+            <a href="acervo.html" class="botao">
                 <img src="VISITANTE.jpg?v=2" alt="" class="w-8 h-8 rounded object-cover">
                 Ver a estante como visitante
             </a>
@@ -89,23 +82,23 @@
         <div id="wrapperAdmin">
             <!-- Dashboard de Métricas -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-                <div class="bg-slate-900/90 border border-purple-900/40 p-4 rounded-xl shadow-lg flex items-center justify-between">
+                <div class="painel p-4 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-purple-300 uppercase tracking-wider font-semibold">Total de Obras</p>
-                        <p id="stat-total" class="text-2xl font-bold text-purple-400 mt-1">0</p>
+                        <p class="text-xs text-amber-200 uppercase tracking-wider font-semibold">Total de Obras</p>
+                        <p id="stat-total" class="text-2xl font-bold text-amber-400 mt-1">0</p>
                     </div>
-                    <div class="p-3 bg-purple-500/10 text-purple-400 rounded-lg text-xl">📚</div>
+                    <div class="p-3 bg-amber-500/10 text-amber-400 rounded-lg text-xl">📚</div>
                 </div>
-                <div class="bg-slate-900/90 border border-purple-900/40 p-4 rounded-xl shadow-lg flex items-center justify-between">
+                <div class="painel p-4 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-purple-300 uppercase tracking-wider font-semibold">Volume Físico Total</p>
+                        <p class="text-xs text-amber-200 uppercase tracking-wider font-semibold">Volume Físico Total</p>
                         <p id="stat-qtd-fisica" class="text-2xl font-bold text-sky-400 mt-1">0</p>
                     </div>
                     <div class="p-3 bg-sky-500/10 text-sky-400 rounded-lg text-xl">📦</div>
                 </div>
-                <div class="bg-slate-900/90 border border-purple-900/40 p-4 rounded-xl shadow-lg flex items-center justify-between">
+                <div class="painel p-4 flex items-center justify-between">
                     <div>
-                        <p class="text-xs text-purple-300 uppercase tracking-wider font-semibold">Investimento (Custo)</p>
+                        <p class="text-xs text-amber-200 uppercase tracking-wider font-semibold">Investimento (Custo)</p>
                         <p id="stat-custo-total" class="text-2xl font-bold text-emerald-400 mt-1">R$ 0,00</p>
                     </div>
                     <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg text-xl">💰</div>
@@ -113,17 +106,17 @@
             </div>
 
             <!-- Estatísticas com gráficos -->
-            <details id="painelEstatisticas" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
-                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">📊 Estatísticas do acervo</summary>
+            <details id="painelEstatisticas" class="mb-6 painel">
+                <summary class="cursor-pointer select-none px-4 py-3 titulo text-sm font-bold">📊 Estatísticas do acervo</summary>
                 <div id="estatisticasConteudo" class="p-4 pt-1"></div>
             </details>
 
             <!-- Lista de faltantes -->
-            <details id="painelFaltantes" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
-                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">🛒 Lista de faltantes (o que comprar)</summary>
-                <div class="px-4 pb-2 flex items-center gap-2 text-xs text-purple-300">
+            <details id="painelFaltantes" class="mb-6 painel">
+                <summary class="cursor-pointer select-none px-4 py-3 titulo text-sm font-bold">🛒 Lista de faltantes (o que comprar)</summary>
+                <div class="px-4 pb-2 flex items-center gap-2 text-xs text-amber-200">
                     <label for="faltantesMin">Mostrar obras com pelo menos</label>
-                    <select id="faltantesMin" onchange="renderizarFaltantes(faltantesDados)" class="bg-slate-950 border border-purple-900/60 rounded px-2 py-1 text-white focus:outline-none focus:border-purple-500">
+                    <select id="faltantesMin" onchange="renderizarFaltantes(faltantesDados)" class="bg-stone-950 border border-amber-700/60 rounded px-2 py-1 text-white focus:outline-none focus:border-amber-400">
                         <option value="0">qualquer completude</option>
                         <option value="50">50% completas</option>
                         <option value="80">80% completas</option>
@@ -134,40 +127,40 @@
             </details>
 
             <!-- Qualidade dos dados -->
-            <details id="painelQualidade" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg">
-                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">🩺 Qualidade dos dados</summary>
+            <details id="painelQualidade" class="mb-6 painel">
+                <summary class="cursor-pointer select-none px-4 py-3 titulo text-sm font-bold">🩺 Qualidade dos dados</summary>
                 <div id="qualidadeConteudo" class="p-4 pt-1"></div>
             </details>
 
             <!-- Lixeira -->
-            <details id="painelLixeira" class="mb-6 bg-slate-900/90 border border-purple-900/40 rounded-xl shadow-lg" ontoggle="if (this.open) carregarLixeira()">
-                <summary class="cursor-pointer select-none px-4 py-3 text-xs font-bold text-purple-200 uppercase tracking-wider">🗑️ Lixeira (restaurar obras excluídas)</summary>
+            <details id="painelLixeira" class="mb-6 painel" ontoggle="if (this.open) carregarLixeira()">
+                <summary class="cursor-pointer select-none px-4 py-3 titulo text-sm font-bold">🗑️ Lixeira (restaurar obras excluídas)</summary>
                 <div id="lixeiraConteudo" class="p-4 pt-1"></div>
             </details>
 
             <!-- Botão Adicionar Obra -->
             <div class="mb-6 flex flex-wrap justify-start gap-2">
-                <button onclick="abrirModalAdicionar()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow transition flex items-center gap-2">
+                <button onclick="abrirModalAdicionar()" class="botao botao-destaque">
                     + Adicionar Obra
                 </button>
-                <button onclick="exportarAcervo('csv')" title="Baixa todas as obras (ignora filtros e busca)" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition border border-purple-900/40">
+                <button onclick="exportarAcervo('csv')" title="Baixa todas as obras (ignora filtros e busca)" class="botao">
                     ⬇ Exportar CSV
                 </button>
-                <button onclick="exportarAcervo('json')" title="Backup completo, com todos os campos" class="bg-slate-900 hover:bg-slate-800 text-purple-200 px-4 py-2 rounded-lg text-xs font-semibold shadow transition border border-purple-900/40">
+                <button onclick="exportarAcervo('json')" title="Backup completo, com todos os campos" class="botao">
                     ⬇ Backup JSON
                 </button>
             </div>
 
             <!-- Painel de Ações em Lote -->
-            <div class="bg-slate-900/90 border border-purple-900/40 p-4 rounded-xl mb-6 shadow-lg space-y-3">
-                <div class="flex items-center justify-between border-b border-purple-900/30 pb-2">
-                    <span class="text-xs font-bold text-purple-200 uppercase tracking-wider">⚡ Painel de Ações em Lote</span>
-                    <span id="contadorSelecionados" class="text-[11px] text-purple-400">Nenhum item selecionado</span>
+            <div class="painel p-4 mb-6 space-y-3">
+                <div class="flex items-center justify-between border-b border-amber-700/30 pb-2">
+                    <span class="titulo text-sm font-bold">⚡ Painel de Ações em Lote</span>
+                    <span id="contadorSelecionados" class="text-[11px] text-amber-400">Nenhum item selecionado</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div>
-                        <label for="loteCategoria" class="block text-[11px] text-purple-300 mb-1">Categoria de Destino:</label>
-                        <select id="loteCategoria" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-xs text-white focus:outline-none focus:border-purple-500">
+                        <label for="loteCategoria" class="block text-[11px] text-amber-200 mb-1">Categoria de Destino:</label>
+                        <select id="loteCategoria" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-xs text-white focus:outline-none focus:border-amber-400">
                             <option value="ADQUIRIDO">ADQUIRIDO</option>
                             <option value="FALTANTE">FALTANTE</option>
                             <option value="OBSERVACAO">OBSERVACAO</option>
@@ -175,25 +168,25 @@
                         </select>
                     </div>
                     <div class="sm:col-span-2">
-                        <label for="loteValor" class="block text-[11px] text-purple-300 mb-1">Nova Informação / Dado a Aplicar:</label>
-                        <input type="text" id="loteValor" placeholder="Digite a informação para os títulos selecionados..." class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-xs text-white focus:outline-none focus:border-purple-500">
+                        <label for="loteValor" class="block text-[11px] text-amber-200 mb-1">Nova Informação / Dado a Aplicar:</label>
+                        <input type="text" id="loteValor" placeholder="Digite a informação para os títulos selecionados..." class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-xs text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div class="flex items-end">
-                        <button onclick="executarAcaoEmLote()" class="w-full py-2 bg-purple-700 hover:bg-purple-600 text-white font-semibold rounded text-xs shadow transition">Aplicar em Lote</button>
+                        <button onclick="executarAcaoEmLote()" class="botao botao-destaque w-full">Aplicar em Lote</button>
                     </div>
                 </div>
             </div>
 
             <!-- Barra de Busca Global e Paginação -->
-            <div class="flex flex-col lg:flex-row gap-3 mb-4 items-center justify-between bg-slate-900/60 p-3 rounded-xl border border-purple-900/40">
+            <div class="flex flex-col lg:flex-row gap-3 mb-4 items-center justify-between painel p-3">
                 <div class="w-full lg:w-96">
                     <input type="text" id="searchInput" aria-label="Buscar pelo título" placeholder="Buscar estritamente pelo Título da obra..." 
-                        class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-purple-900/60 text-white text-xs focus:outline-none focus:border-purple-500 shadow-inner">
+                        class="w-full px-4 py-2.5 rounded-lg bg-stone-950 border border-amber-700/60 text-white text-xs focus:outline-none focus:border-amber-400 shadow-inner">
                 </div>
-                <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-                    <div class="flex items-center gap-2 text-xs text-purple-300">
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+                    <div class="flex items-center gap-2 text-xs text-amber-200">
                         <span>Mostrar:</span>
-                        <select id="selectItensPorPagina" aria-label="Itens por página" onchange="mudarItensPorPagina()" class="bg-slate-950 border border-purple-900/60 rounded px-2 py-1 text-white focus:outline-none focus:border-purple-500">
+                        <select id="selectItensPorPagina" aria-label="Itens por página" onchange="mudarItensPorPagina()" class="bg-stone-950 border border-amber-700/60 rounded px-2 py-1 text-white focus:outline-none focus:border-amber-400">
                             <option value="10">10</option>
                             <option value="20" selected>20</option>
                             <option value="40">40</option>
@@ -205,108 +198,108 @@
             </div>
 
             <!-- Filtro de Formato e Exibição de Colunas -->
-            <div class="bg-slate-900/80 border border-purple-900/40 p-4 rounded-xl mb-6 shadow-lg space-y-4">
+            <div class="painel p-4 mb-6 space-y-4">
                 <div>
-                    <div class="flex items-center justify-between border-b border-purple-900/30 pb-2 mb-2">
-                        <span class="text-xs font-bold text-purple-200 uppercase tracking-wider">🏷️ Filtrar por Formato</span>
-                        <button onclick="limparFiltroFormatos()" class="text-[11px] text-purple-400 hover:text-purple-200 underline">Limpar Formatos</button>
+                    <div class="flex items-center justify-between border-b border-amber-700/30 pb-2 mb-2">
+                        <span class="titulo text-sm font-bold">🏷️ Filtrar por Formato</span>
+                        <button onclick="limparFiltroFormatos()" class="text-[11px] text-amber-400 hover:text-amber-100 underline">Limpar Formatos</button>
                     </div>
                     <div id="formatosFiltroContainer" class="flex flex-wrap gap-2 text-xs"></div>
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between border-b border-purple-900/30 pb-2 mb-2">
-                        <span class="text-xs font-bold text-purple-200 uppercase tracking-wider">☑️ Selecione as Colunas Opcionais para Exibir</span>
-                        <button onclick="limparColunasVisiveis()" class="text-[11px] text-purple-400 hover:text-purple-200 underline">Desmarcar Todas</button>
+                    <div class="flex items-center justify-between border-b border-amber-700/30 pb-2 mb-2">
+                        <span class="titulo text-sm font-bold">☑️ Selecione as Colunas Opcionais para Exibir</span>
+                        <button onclick="limparColunasVisiveis()" class="text-[11px] text-amber-400 hover:text-amber-100 underline">Desmarcar Todas</button>
                     </div>
                     <div id="colunasVisiveisContainer" class="flex flex-wrap gap-3 text-xs mt-2"></div>
                 </div>
             </div>
 
             <!-- Tabela Gerencial -->
-            <div id="containerTabelaGerencial" class="bg-slate-900 border border-purple-900/40 rounded-xl overflow-hidden shadow-2xl">
+            <div id="containerTabelaGerencial" class="painel overflow-hidden">
                 <div class="overflow-x-auto">
                     <table id="tabelaAcervo" class="w-full text-left border-collapse text-xs">
                         <thead id="tabelaCabecalho"></thead>
-                        <tbody id="tabelaCorpo" class="divide-y divide-purple-900/30 text-purple-100"></tbody>
+                        <tbody id="tabelaCorpo" class="divide-y divide-amber-700/30 text-amber-50"></tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <div id="loading" class="text-center text-purple-300 py-20 text-sm">Carregando dados do acervo...</div>
+        <div id="loading" class="text-center text-amber-200 py-20 text-sm">Carregando dados do acervo...</div>
     </div>
 
     <!-- Modal de Formulário Admin -->
     <div id="modalForm" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-3">
-        <div class="bg-slate-900 border border-purple-900/50 rounded-xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <h2 id="modalFormTitle" class="text-lg font-bold mb-4 text-purple-400">Adicionar Nova Obra</h2>
+        <div class="painel max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
+            <h2 id="modalFormTitle" class="titulo text-lg font-bold mb-4">Adicionar Nova Obra</h2>
             <form id="bookForm" onsubmit="salvarLivro(event)" class="space-y-3 text-xs">
                 <input type="hidden" id="formIndex">
                 <div>
-                    <label for="formTitulo" class="block text-purple-300 mb-1">Título *</label>
-                    <input type="text" id="formTitulo" required class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                    <label for="formTitulo" class="block text-amber-200 mb-1">Título *</label>
+                    <input type="text" id="formTitulo" required class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="formFormato" class="block text-purple-300 mb-1">Formato</label>
-                        <input type="text" id="formFormato" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formFormato" class="block text-amber-200 mb-1">Formato</label>
+                        <input type="text" id="formFormato" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label for="formVolumes" class="block text-purple-300 mb-1">Volumes (Totais)</label>
-                        <input type="text" id="formVolumes" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formVolumes" class="block text-amber-200 mb-1">Volumes (Totais)</label>
+                        <input type="text" id="formVolumes" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label for="formEdicao" class="block text-purple-300 mb-1">Edição</label>
-                        <input type="text" id="formEdicao" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formEdicao" class="block text-amber-200 mb-1">Edição</label>
+                        <input type="text" id="formEdicao" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label for="formAno" class="block text-purple-300 mb-1">Ano</label>
-                        <input type="text" id="formAno" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formAno" class="block text-amber-200 mb-1">Ano</label>
+                        <input type="text" id="formAno" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label for="formCusto" class="block text-purple-300 mb-1">Custo (R$)</label>
-                        <input type="text" id="formCusto" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formCusto" class="block text-amber-200 mb-1">Custo (R$)</label>
+                        <input type="text" id="formCusto" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label for="formAdquirido" class="block text-purple-300 mb-1">Adquirido</label>
-                        <input type="text" id="formAdquirido" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formAdquirido" class="block text-amber-200 mb-1">Adquirido</label>
+                        <input type="text" id="formAdquirido" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label for="formFaltante" class="block text-purple-300 mb-1">Faltante</label>
-                        <input type="text" id="formFaltante" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formFaltante" class="block text-amber-200 mb-1">Faltante</label>
+                        <input type="text" id="formFaltante" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label for="formPorcentagem" class="block text-purple-300 mb-1">Porcentagem (Auto)</label>
-                        <input type="text" id="formPorcentagem" readonly class="w-full px-3 py-2 bg-slate-900 border border-purple-900/40 rounded text-purple-400 cursor-not-allowed">
+                        <label for="formPorcentagem" class="block text-amber-200 mb-1">Porcentagem (Auto)</label>
+                        <input type="text" id="formPorcentagem" readonly class="w-full px-3 py-2 bg-stone-900 border border-amber-700/40 rounded text-amber-400 cursor-not-allowed">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="formRaridade" class="block text-purple-300 mb-1">Raridade</label>
-                        <input type="text" id="formRaridade" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formRaridade" class="block text-amber-200 mb-1">Raridade</label>
+                        <input type="text" id="formRaridade" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
-                        <label for="formEstilo" class="block text-purple-300 mb-1">Estilo Literário</label>
-                        <input type="text" id="formEstilo" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                        <label for="formEstilo" class="block text-amber-200 mb-1">Estilo Literário</label>
+                        <input type="text" id="formEstilo" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                 </div>
                 <div>
-                    <label for="formArquivoCapa" class="block text-purple-300 mb-1">Capa (URL ou Arquivo)</label>
-                    <input type="file" id="formArquivoCapa" accept="image/*" class="w-full text-purple-300 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-purple-700 file:text-white hover:file:bg-purple-600 mb-2">
-                    <input type="url" id="formCapa" aria-label="Capa: URL direta" placeholder="Ou URL direta..." class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                    <label for="formArquivoCapa" class="block text-amber-200 mb-1">Capa (URL ou Arquivo)</label>
+                    <input type="file" id="formArquivoCapa" accept="image/*" class="w-full text-amber-200 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-amber-800 file:text-white hover:file:bg-amber-700 mb-2">
+                    <input type="url" id="formCapa" aria-label="Capa: URL direta" placeholder="Ou URL direta..." class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                 </div>
                 <div>
-                    <label for="formObservacao" class="block text-purple-300 mb-1">Observação</label>
-                    <textarea id="formObservacao" rows="2" class="w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500"></textarea>
+                    <label for="formObservacao" class="block text-amber-200 mb-1">Observação</label>
+                    <textarea id="formObservacao" rows="2" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400"></textarea>
                 </div>
-                <div class="flex justify-end gap-3 pt-3 border-t border-purple-900/50">
-                    <button type="button" onclick="fecharModalForm()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-purple-300 rounded font-semibold transition">Cancelar</button>
-                    <button type="submit" id="btnSalvarForm" class="px-5 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded font-semibold shadow transition">Salvar Obra</button>
+                <div class="flex justify-end gap-3 pt-3 border-t border-amber-700/50">
+                    <button type="button" onclick="fecharModalForm()" class="botao">Cancelar</button>
+                    <button type="submit" id="btnSalvarForm" class="botao botao-destaque">Salvar Obra</button>
                 </div>
             </form>
         </div>
@@ -453,7 +446,7 @@
                 aviso.innerText = error.message + ' ';
                 const botao = document.createElement('button');
                 botao.type = 'button';
-                botao.className = 'px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded font-semibold text-xs';
+                botao.className = 'botao botao-destaque';
                 botao.innerText = 'Tentar de novo';
                 botao.onclick = () => { aviso.innerText = 'Carregando...'; carregarDados(); };
                 aviso.append(botao);
@@ -491,19 +484,19 @@
             for (let [fmt, qtd] of Object.entries(formatosMap)) {
                 const ativo = formatosSelecionados.has(fmt);
                 const classeBtn = ativo 
-                    ? "px-3 py-1 rounded bg-purple-600 text-white font-medium shadow transition text-xs" 
-                    : "px-3 py-1 rounded bg-slate-950 border border-purple-900/60 text-purple-300 hover:bg-slate-800 transition text-xs";
+                    ? "px-3 py-1 rounded bg-amber-300 text-stone-950 font-semibold shadow transition text-xs" 
+                    : "px-3 py-1 rounded bg-stone-950 border border-amber-700/60 text-amber-200 hover:bg-stone-800 transition text-xs";
                 htmlFmt += `<button onclick="alternarFiltroFormato('${esc(fmt.replace(/\\/g, '\\\\').replace(/'/g, "\\'"))}')" class="${classeBtn}">${esc(fmt)} (${qtd})</button>`;
             }
-            containerFormatos.innerHTML = htmlFmt || '<span class="text-purple-400 italic">Nenhum formato encontrado.</span>';
+            containerFormatos.innerHTML = htmlFmt || '<span class="text-amber-400 italic">Nenhum formato encontrado.</span>';
 
             const containerColunas = document.getElementById('colunasVisiveisContainer');
             let htmlCol = '';
             colunasOpcionaisDisponiveis.forEach(col => {
                 const checked = colunasOpcionaisAtivas.has(col) ? 'checked' : '';
                 htmlCol += `
-                    <label class="flex items-center gap-2 cursor-pointer bg-slate-900 border border-purple-900/60 px-3 py-1.5 rounded-lg hover:bg-slate-800 transition text-purple-200 shadow-sm text-xs select-none">
-                        <input type="checkbox" class="accent-purple-600 w-3.5 h-3.5 cursor-pointer" onchange="alternarColunaOpcional('${col}')" ${checked}>
+                    <label class="flex items-center gap-2 cursor-pointer bg-stone-900 border border-amber-700/60 px-3 py-1.5 rounded-lg hover:bg-stone-800 transition text-amber-100 shadow-sm text-xs select-none">
+                        <input type="checkbox" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer" onchange="alternarColunaOpcional('${col}')" ${checked}>
                         <span>${col}</span>
                     </label>
                 `;
@@ -627,18 +620,18 @@
                 return;
             }
 
-            let html = `<button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''} aria-label="Página anterior" class="px-2.5 py-1 bg-slate-950 border border-purple-900/60 rounded text-xs text-purple-300 disabled:opacity-40">&larr;</button>`;
+            let html = `<button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''} aria-label="Página anterior" class="px-2.5 py-1 bg-stone-950 border border-amber-700/60 rounded text-xs text-amber-200 disabled:opacity-40">&larr;</button>`;
             
             for (let i = 1; i <= totalPaginas; i++) {
                 if (i === 1 || i === totalPaginas || (i >= paginaAtual - 1 && i <= paginaAtual + 1)) {
                     const ativo = i === paginaAtual;
-                    html += `<button onclick="mudarPagina(${i})" aria-label="Página ${i}"${i === paginaAtual ? ' aria-current="page"' : ''} class="px-2.5 py-1 rounded text-xs font-semibold ${ativo ? 'bg-purple-700 text-white' : 'bg-slate-950 border border-purple-900/60 text-purple-300'}">${i}</button>`;
+                    html += `<button onclick="mudarPagina(${i})" aria-label="Página ${i}"${i === paginaAtual ? ' aria-current="page"' : ''} class="px-2.5 py-1 rounded text-xs font-semibold ${ativo ? 'bg-amber-300 text-stone-950' : 'bg-stone-950 border border-amber-700/60 text-amber-200'}">${i}</button>`;
                 } else if (i === paginaAtual - 2 || i === paginaAtual + 2) {
-                    html += `<span class="px-1 text-purple-400 text-xs">...</span>`;
+                    html += `<span class="px-1 text-amber-400 text-xs">...</span>`;
                 }
             }
 
-            html += `<button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''} aria-label="Próxima página" class="px-2.5 py-1 bg-slate-950 border border-purple-900/60 rounded text-xs text-purple-300 disabled:opacity-40">&rarr;</button>`;
+            html += `<button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''} aria-label="Próxima página" class="px-2.5 py-1 bg-stone-950 border border-amber-700/60 rounded text-xs text-amber-200 disabled:opacity-40">&rarr;</button>`;
             container.innerHTML = html;
         }
 
@@ -658,10 +651,10 @@
                 }
             });
 
-            let htmlCab = `<tr class="bg-slate-950 text-purple-300 border-b border-purple-900/50 uppercase tracking-wider">`;
+            let htmlCab = `<tr class="bg-stone-950 text-amber-200 border-b border-amber-700/50 uppercase tracking-wider">`;
             colunasAtivas.forEach(chave => {
                 if (chave === 'SELECIONAR') {
-                    htmlCab += `<th class="p-3 text-center" style="width: 45px;"><input type="checkbox" aria-label="Selecionar todos desta página" onclick="alternarTodosLote(this)" class="accent-purple-600 cursor-pointer"></th>`;
+                    htmlCab += `<th class="p-3 text-center" style="width: 45px;"><input type="checkbox" aria-label="Selecionar todos desta página" onclick="alternarTodosLote(this)" class="accent-amber-500 cursor-pointer"></th>`;
                 } else {
                     let seta = ordenacaoColuna === chave ? (ordenacaoDirecao === 'asc' ? ' &uarr;' : ' &darr;') : '';
                     htmlCab += `<th class="p-3 cursor-pointer select-none hover:text-white transition" tabindex="0" aria-sort="${ordenacaoColuna === chave ? (ordenacaoDirecao === 'asc' ? 'ascending' : 'descending') : 'none'}" onclick="ordenarPor('${chave}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ordenarPor('${chave}')}">
@@ -675,7 +668,7 @@
             ativarRedimensionamentoColunas();
 
             if (dados.length === 0) {
-                corpo.innerHTML = `<tr><td colspan="${colunasAtivas.length + 1}" class="p-6 text-center text-purple-400 italic">Nenhum registro encontrado.</td></tr>`;
+                corpo.innerHTML = `<tr><td colspan="${colunasAtivas.length + 1}" class="p-6 text-center text-amber-400 italic">Nenhum registro encontrado.</td></tr>`;
                 return;
             }
 
@@ -686,25 +679,25 @@
                 const posicao = colecao.indexOf(item);
                 const isChecked = selecionadosLote.has(posicao) ? 'checked' : '';
 
-                htmlCorpo += `<tr class="hover:bg-purple-950/20 transition">`;
+                htmlCorpo += `<tr class="hover:bg-amber-900/20 transition">`;
 
                 colunasAtivas.forEach(chave => {
                     if (chave === 'SELECIONAR') {
                         htmlCorpo += `<td class="p-3 text-center">
-                            <input type="checkbox" aria-label="Selecionar ${esc(tituloObra)}" value="${posicao}" onchange="alternarItemLote(this)" class="accent-purple-600 cursor-pointer item-lote" ${isChecked}>
+                            <input type="checkbox" aria-label="Selecionar ${esc(tituloObra)}" value="${posicao}" onchange="alternarItemLote(this)" class="accent-amber-500 cursor-pointer item-lote" ${isChecked}>
                         </td>`;
                     } else if (chave === 'CAPA') {
                         let capaUrl = item.CAPA || itemOrig['CAPA'] || itemOrig['capa'] || '';
                         if (!capaUrl.startsWith('http')) {
-                            capaUrl = 'https://placehold.co/100x150/1e293b/cbd5e1?text=Sem+Capa';
+                            capaUrl = 'https://placehold.co/100x150/201108/f3d48a?text=Sem+Capa';
                         }
                         htmlCorpo += `<td class="p-3 text-center" style="width: 70px;">
-                            <img src="${esc(capaUrl)}" class="w-8 h-12 object-cover rounded shadow border border-purple-900/40 mx-auto" alt="">
+                            <img src="${esc(capaUrl)}" class="w-8 h-12 object-cover rounded shadow border border-amber-700/40 mx-auto" alt="">
                             ${item.CAPA ? `<span class="text-[9px] ${ehFotoReal(capaUrl) ? 'text-emerald-400' : 'text-amber-300'}">${ehFotoReal(capaUrl) ? 'foto real' : 'internet'}</span>` : ''}
                         </td>`;
                     } else {
                         let valorChave = itemOrig[chave] !== undefined ? itemOrig[chave] : (item[chave] !== undefined ? item[chave] : '');
-                        htmlCorpo += `<td class="p-3 text-purple-200" title="${esc(valorChave)}">${esc(valorChave)}</td>`;
+                        htmlCorpo += `<td class="p-3 text-amber-100" title="${esc(valorChave)}">${esc(valorChave)}</td>`;
                     }
                 });
 
@@ -712,7 +705,7 @@
                     <td class="p-3 text-center">
                         <div class="flex items-center justify-center gap-1.5">
                             ${numerosDe(item.ADQUIRIDO).length > 1 ? `<button onclick="abrirAlbum(colecao[${posicao}])" class="px-2 py-0.5 bg-amber-700 hover:bg-amber-600 text-white rounded font-medium transition text-[11px]">Álbum</button>` : ''}
-                            <button onclick="abrirModalEditar(colecao[${posicao}])" class="px-2 py-0.5 bg-purple-800 hover:bg-purple-700 text-white rounded font-medium transition text-[11px]">Editar</button>
+                            <button onclick="abrirModalEditar(colecao[${posicao}])" class="px-2 py-0.5 bg-fuchsia-800 hover:bg-fuchsia-700 text-white rounded font-medium transition text-[11px]">Editar</button>
                             <button onclick="excluirLivro(colecao[${posicao}])" class="px-2 py-0.5 bg-rose-900 hover:bg-rose-800 text-white rounded font-medium transition text-[11px]">Excluir</button>
                         </div>
                     </td>

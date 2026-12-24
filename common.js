@@ -41,16 +41,16 @@ function obterSenha(motivo) {
     if (salva) return Promise.resolve(salva);
     return new Promise(resolve => {
         const dlg = document.createElement('dialog');
-        dlg.className = 'rounded-xl border border-purple-900/50 bg-slate-900 text-purple-100 p-5 shadow-2xl backdrop:bg-black/70';
+        dlg.className = 'painel text-amber-50 p-5 backdrop:bg-black/70';
         dlg.innerHTML = `
             <form method="dialog" class="space-y-3 text-xs w-72">
-                <label class="block text-purple-300 font-semibold">🔑 Senha de administrador
-                    <span class="block font-normal text-purple-400/80 mt-0.5">${esc(motivo)}</span>
-                    <input type="password" autocomplete="current-password" required class="mt-2 w-full px-3 py-2 bg-slate-950 border border-purple-900/60 rounded text-white focus:outline-none focus:border-purple-500">
+                <label class="block text-amber-200 font-semibold">🔑 Senha de administrador
+                    <span class="block font-normal text-amber-400/80 mt-0.5">${esc(motivo)}</span>
+                    <input type="password" autocomplete="current-password" required class="mt-2 w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                 </label>
                 <div class="flex justify-end gap-2">
-                    <button type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-purple-300 rounded font-semibold">Cancelar</button>
-                    <button type="submit" value="ok" class="px-4 py-1.5 bg-purple-700 hover:bg-purple-600 text-white rounded font-semibold">Confirmar</button>
+                    <button type="button" class="botao">Cancelar</button>
+                    <button type="submit" value="ok" class="botao botao-destaque">Confirmar</button>
                 </div>
             </form>`;
         dlg.querySelector('button[type=button]').onclick = () => dlg.close();

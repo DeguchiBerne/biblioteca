@@ -2,13 +2,13 @@
 
 function abrirAlbum(item) {
     const numeros = numerosDe(item.ADQUIRIDO);
-    const dlg = el('dialog', 'tema-banca rounded-xl border border-purple-900/50 bg-slate-900 text-purple-100 p-5 shadow-2xl backdrop:bg-black/70 max-w-4xl w-full');
+    const dlg = el('dialog', 'tema-banca painel text-white p-5 backdrop:bg-black/70 max-w-4xl w-full');
     dlg.setAttribute('aria-label', `Álbum de ${item.TITULO}`);
     const arquivos = el('input', 'hidden');
     arquivos.type = 'file';
     arquivos.accept = 'image/*';
     arquivos.multiple = true;
-    const botao = (texto, acao, classe = 'px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded font-semibold text-xs disabled:opacity-50') => {
+    const botao = (texto, acao, classe = 'botao botao-destaque') => {
         const b = el('button', classe, texto);
         b.type = 'button';
         b.addEventListener('click', acao);
@@ -21,7 +21,7 @@ function abrirAlbum(item) {
     let enviando = false;
     const escolher = numero => { primeiro = numero; arquivos.value = ''; arquivos.click(); };
     const varias = botao('Enviar várias fotos', () => escolher(''));
-    const fechar = botao('Fechar', () => dlg.close(), 'px-4 py-2 bg-slate-800 hover:bg-slate-700 text-purple-300 rounded font-semibold text-xs');
+    const fechar = botao('Fechar', () => dlg.close(), 'botao');
     const aviso = el('p', 'text-xs text-amber-300 min-h-[1rem] my-2');
     aviso.setAttribute('role', 'status');
     const grade = el('div', 'album max-h-[60vh] overflow-y-auto');
@@ -105,8 +105,8 @@ function abrirAlbum(item) {
     const topo = el('div', 'flex flex-wrap gap-2');
     topo.append(varias, fechar);
     dlg.append(
-        el('h2', 'text-lg font-bold text-purple-300', `Álbum: ${item.TITULO}`),
-        el('p', 'text-xs text-purple-200 my-2', `${numeros.length} edições. Clique em um número para enviar ou trocar a foto dele, ou envie várias: elas preenchem os espaços vazios em ordem.`),
+        el('h2', 'titulo text-2xl', `Álbum: ${item.TITULO}`),
+        el('p', 'text-xs text-amber-100 my-2', `${numeros.length} edições. Clique em um número para enviar ou trocar a foto dele, ou envie várias: elas preenchem os espaços vazios em ordem.`),
         topo, aviso, arquivos, grade);
     desenhar();
     document.body.append(dlg);
