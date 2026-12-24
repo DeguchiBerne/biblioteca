@@ -66,6 +66,8 @@ body.tema-banca {
     border-radius: var(--raio);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
 }
+.tema-banca .alavanca-lateral { background: #b3126c; border-color: #ff7cc4; color: #fff; border-radius: 50%; width: 48px; height: 48px; }
+.tema-banca .alavanca-lateral:hover:not(:disabled) { background: #d3127e; }
 button.painel:hover { filter: brightness(1.25); }
 
 .campo { background: var(--painel); border: 2px solid var(--borda); border-radius: var(--raio); color: #fff; }
@@ -117,49 +119,122 @@ button.painel:hover { filter: brightness(1.25); }
     padding: 0.4rem 0.7rem;
 }
 
-/* Lombadas: couro escuro com dourado para livro, papel brilhante para gibi */
-.lombada-livro .book-title-vertical { color: #f6dfa8; }
-.lombada-gibi {
-    border-radius: 1px;
-    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.35), transparent 25%, transparent 70%, rgba(0, 0, 0, 0.35));
-    background-blend-mode: normal;
+/* O móvel: fotos recortadas em topo, prateleira (repetida) e base */
+.movel { filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.8)); }
+.movel-topo, .movel-base, .prateleira { background-size: 100% 100%; }
+.movel-topo { position: relative; aspect-ratio: 1280 / 150; min-height: 56px; width: 100%; background-image: url('moveis/estante-topo.jpg'); }
+.movel-base { aspect-ratio: 1280 / 154; min-height: 50px; width: 100%; background-image: url('moveis/estante-base.jpg'); }
+.prateleira {
+    display: flex;
+    align-items: flex-end;
+    height: 250px;
+    padding: 0 7.5% 29px;
+    background-image: url('moveis/estante-prateleira.jpg');
 }
-.lombada-gibi::before {
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 14px;
-    background: linear-gradient(#fff 0 9px, #111 9px 11px, #ffd91a 11px);
-    box-shadow: none;
-}
-.lombada-gibi::after { bottom: 0; left: 0; right: 0; height: 3px; background: #fff; box-shadow: none; }
+.prateleira-vazia { margin: auto; color: #fff; background: rgba(0, 0, 0, 0.6); padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.875rem; }
+.letreiro { display: none; }
 
-.tema-biblioteca .shelf-container-wrapper { background-image: linear-gradient(rgba(110, 58, 20, 0.55), rgba(70, 34, 10, 0.65)), url('textura-madeira.jpg'); }
-
-/* A cor vem da própria capa: um pedacinho dela, muito ampliado, vira o fundo da lombada */
-.lombada-gibi.com-capa {
-    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.3), transparent 25%, transparent 70%, rgba(0, 0, 0, 0.4)), linear-gradient(rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.32)), var(--capa);
-    background-size: auto, auto, 3000% auto;
-    background-position: center, center, 50% 30%;
+.tema-banca .movel-topo { aspect-ratio: 1280 / 200; min-height: 76px; background-image: url('moveis/banca-topo.jpg'); }
+.tema-banca .movel-base { width: 96.8%; margin: 0 auto; aspect-ratio: 1238 / 150; background-image: url('moveis/banca-base.jpg'); }
+.tema-banca .prateleira { width: 96.8%; margin: 0 auto; height: 232px; padding: 0 6% 28px; background-image: url('moveis/banca-prateleira.jpg'); position: relative; }
+.tema-banca .letreiro {
+    position: absolute;
+    inset: 26% 3% 44%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(14px, 4vw, 44px);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #c4122f;
+    text-shadow: 0 0 10px rgba(255, 190, 90, 0.9);
 }
-.lombada-livro.com-capa {
-    background-image: url('textura-couro.jpg'), var(--capa);
-    background-size: cover, 3000% auto;
-    background-position: center, 50% 30%;
+/* A barra cromada passa na frente das revistas */
+.tema-banca .prateleira::after {
+    content: '';
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 41px;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(#fff, #9aa6bd 45%, #3b4358);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    z-index: 5;
 }
 
-/* Coleção grande: box com a arte da capa na frente */
+/* O título do box fica acima da barra */
+.tema-banca .lombada-box { padding-bottom: 20px; }
+
+/* Lombadas: a luz de cima para baixo e as bordas escuras dão a curvatura */
+.lombada {
+    --curva: linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.2) 14%, rgba(255, 255, 255, 0.32) 32%, rgba(255, 255, 255, 0.04) 52%, rgba(0, 0, 0, 0.3) 82%, rgba(0, 0, 0, 0.75));
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    background-position: center;
+    background-image: var(--curva);
+    box-shadow: 3px 0 5px rgba(0, 0, 0, 0.55), 0 5px 5px -1px rgba(0, 0, 0, 0.8);
+    transition: translate 0.2s ease;
+}
+.lombada:hover, .lombada:focus-visible { translate: 0 -10px; z-index: 6; }
+.lombada:focus-visible, .exposta:focus-visible, .album-espaco:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
+.lombada-titulo {
+    writing-mode: vertical-rl;
+    max-height: 66%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 5px 1px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000;
+}
+.lombada-numero { position: absolute; bottom: 5%; font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; z-index: 1; }
+
+/* Livro: couro sobre a arte da capa, topo arredondado e nervuras douradas */
+.lombada-livro { border-radius: 50% 50% 3px 3px / 7px 7px 3px 3px; background-image: var(--curva), url('textura-couro.jpg'); background-size: auto, 260px; background-blend-mode: normal, soft-light; }
+.lombada-livro.com-capa { background-image: var(--curva), url('textura-couro.jpg'), var(--capa); background-size: auto, 260px, auto 125%; background-position: center, center, 35% 40%; background-blend-mode: normal, soft-light, normal; }
+.lombada-livro::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1px;
+    --nervura: linear-gradient(rgba(0, 0, 0, 0.7), #e8c675 30%, #7d5520 65%, rgba(0, 0, 0, 0.8));
+    background: var(--nervura) 0 6% / 100% 5px, var(--nervura) 0 15% / 100% 7px, var(--nervura) 0 85% / 100% 7px, var(--nervura) 0 96% / 100% 5px;
+    background-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.45), #000 30%, rgba(0, 0, 0, 0.35));
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.45), #000 30%, rgba(0, 0, 0, 0.35));
+}
+.lombada-livro .lombada-titulo { color: #f8e2ae; background: rgba(18, 8, 3, 0.62); border: solid rgba(232, 198, 117, 0.75); border-width: 1px 0; }
+
+/* Gibi: papel brilhante, fino, com a tarja da editora em cima */
+.lombada-gibi { border-radius: 2px; }
+.lombada-gibi.com-capa { background-image: var(--curva), linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)), var(--capa); background-size: auto, auto, auto 115%; background-position: center, center, 35% 40%; }
+.lombada-gibi::before { content: ''; position: absolute; inset: 0 0 auto; height: 13px; background: var(--curva), linear-gradient(#fff 0 8px, #111 8px 10px, #ffd91a 10px); }
+
+.lombada.inclinada { margin-left: 21px; rotate: -7deg; transform-origin: bottom left; }
+
+/* Coleção grande: caixa com a capa na frente e a lateral à mostra */
 .lombada-box {
     justify-content: space-between;
+    margin-right: 6px;
     padding: 6px;
-    border: 3px solid #12082b;
-    border-right-width: 9px;
+    border: 3px solid #1a1020;
+    border-right: 12px solid #0c0712;
     border-radius: 3px;
-    box-shadow: inset 0 0 0 2px var(--titulo), 4px 4px 10px rgba(0, 0, 0, 0.7);
+    background-image: none;
+    box-shadow: inset 0 0 0 2px var(--titulo), 5px 0 8px rgba(0, 0, 0, 0.6), 0 5px 5px -1px #000;
 }
-.lombada-box.com-capa { background-image: linear-gradient(rgba(0, 0, 0, 0.1) 45%, rgba(0, 0, 0, 0.75)), var(--capa); background-size: cover; background-position: center, center top; background-blend-mode: normal; }
-.lombada-box::before, .lombada-box::after { display: none; }
-.box-selo { align-self: flex-end; background: var(--destaque); color: var(--destaque-texto); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 3px; }
+.lombada-box.com-capa { background-image: linear-gradient(110deg, rgba(255, 255, 255, 0.28), transparent 35%), linear-gradient(transparent 50%, rgba(0, 0, 0, 0.8)), var(--capa); background-size: cover; background-position: center, center, center top; }
 .box-titulo {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -172,24 +247,44 @@ button.painel:hover { filter: brightness(1.25); }
     color: #fff;
     text-shadow: 0 1px 3px #000, 0 0 6px #000;
 }
+.selo-edicoes { align-self: flex-end; background: var(--destaque); color: var(--destaque-texto); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 3px; }
 
-/* Expositor de metal da banca no lugar da estante de madeira */
-.tema-banca .shelf-container-wrapper {
-    background: linear-gradient(rgba(28, 18, 58, 0.94), rgba(14, 9, 32, 0.96));
-    border: 4px solid #8b93a7;
-    outline: 2px solid #ff3da5;
-    box-shadow: 0 0 34px rgba(255, 45, 160, 0.45), 0 25px 50px -12px #000;
-    filter: none;
+/* Obras de frente */
+.exposta { position: relative; flex: none; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 5px; }
+.exposta-frente { position: relative; display: block; width: 100%; max-width: 116px; height: 168px; background: #111; box-shadow: 0 6px 6px -2px #000, 4px 2px 8px rgba(0, 0, 0, 0.65); transition: translate 0.2s ease; }
+.exposta:hover .exposta-frente, .exposta:focus-visible .exposta-frente { translate: 0 -10px; }
+.exposta-frente img { width: 100%; height: 100%; object-fit: cover; }
+.exposta-frente::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.22) 5%, transparent 12%, transparent 60%, rgba(255, 255, 255, 0.12) 75%, transparent); }
+.exposta-titulo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 8px; overflow: hidden; font-family: var(--fonte-titulo); font-size: 14px; line-height: 1.2; color: #fff; text-align: center; text-shadow: 0 1px 3px #000; }
+.exposta-pilha { box-shadow: 2px -2px 0 #e9e4d6, 3px -3px 0 #555, 5px -5px 0 #e9e4d6, 6px -6px 0 #555, 0 6px 6px -2px #000; }
+.exposta-box { outline: 3px solid #1a1020; border-right: 8px solid #0c0712; box-shadow: inset 0 0 0 2px var(--titulo), 0 8px 8px -2px #000; }
+.exposta .selo-edicoes { position: absolute; top: 6px; left: 0; z-index: 1; }
+.selo-origem { position: absolute; bottom: 20px; right: 0; z-index: 1; background: rgba(0, 0, 0, 0.8); color: #fcd34d; font-size: 9px; font-weight: 700; padding: 1px 4px; }
+.selo-real { background: #065f46; color: #fff; }
+.etiqueta {
+    position: absolute;
+    bottom: -24px;
+    left: 8px;
+    right: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 1px 5px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--destaque);
+    color: var(--destaque-texto);
+    box-shadow: 0 1px 3px #000;
 }
-.tema-banca .shelf {
-    background: repeating-linear-gradient(90deg, rgba(170, 185, 215, 0.16) 0 2px, transparent 2px 34px), linear-gradient(#1b1238, #0d0820);
-    border-image: linear-gradient(#aeb6c8, #596074) 1;
-    border-top-width: 4px;
-    border-bottom-width: 14px;
-    scrollbar-color: #ff3da5 transparent;
-}
-.tema-banca .alavanca-lateral { background: #b3126c; border-color: #ff7cc4; color: #fff; border-radius: 50%; width: 48px; height: 48px; }
-.tema-banca .alavanca-lateral:hover:not(:disabled) { background: #d3127e; }
+
+/* Álbum da coleção (site e painel) */
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.album-espaco { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border: 2px dashed rgba(255, 255, 255, 0.45); border-radius: 4px; background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 1.25rem; font-weight: 800; }
+.album-espaco img { width: 100%; height: 100%; object-fit: cover; }
+.album-espaco:has(img) { border: 1px solid #000; }
+.album-numero { position: absolute; bottom: 0; right: 0; background: var(--destaque); color: var(--destaque-texto); font-size: 0.75rem; padding: 0 6px; }
 
 /* Entrada: duas portas */
 .porta {
@@ -216,6 +311,6 @@ button.painel:hover { filter: brightness(1.25); }
 
 @media (max-width: 767px) { .porta { min-height: 300px; } }
 @media (prefers-reduced-motion: reduce) {
-    .porta, .botao { transition: none; }
+    .porta, .botao, .lombada, .exposta-frente { transition: none; }
     .porta:hover, .porta:focus-visible { transform: none; }
 }

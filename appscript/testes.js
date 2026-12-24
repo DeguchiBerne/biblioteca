@@ -15,6 +15,7 @@ class Aba {
             setNumberFormat() {}
         };
     }
+    insertColumnAfter() {}
     insertRowAfter(n) { this.l.splice(n, 0, []); }
     appendRow(x) { this.l.push(x); }
     deleteRow(n) { this.l.splice(n - 1, 1); }
@@ -26,18 +27,21 @@ const obra = (t, ano, custo, adq, tot) => [t, 'americano', tot, '', ano, custo, 
 function montar() {
     const abas = { biblioteca: new Aba([[...CAB], obra('Batman', 1990, 10, '1', '4'), obra('Batman', 2010, 20, '1-2', '1-8'), obra('Groo', 1990, 5.5, 1, 1)]) };
     const ss = { getSheetByName: n => abas[n] || null, getSheets: () => Object.values(abas), insertSheet: n => (abas[n] = new Aba([])) };
+    let uuid = 0;
+    const enviados = [];
     const ctx = vm.createContext({
+        processarUploadDrive: (b64, nome, tipo, titulo) => { enviados.push(titulo); return 'https://foto/' + enviados.length; },
         SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush() {} },
         PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'teste' }) },
         LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
         ContentService: { MimeType: {}, createTextOutput: t => ({ t, setMimeType() { return this; } }) },
-        Utilities: { formatDate: () => '23/12/2026 10:00:00' }, Session: { getScriptTimeZone: () => '' }
+        Utilities: { formatDate: () => '23/12/2026 10:00:00', getUuid: () => String(++uuid).padStart(8, '0') + '-resto' }, Session: { getScriptTimeZone: () => '' }
     });
-    for (const f of ['Codigo', 'Planilha', 'Lixeira', 'Calculos']) vm.runInContext(fs.readFileSync(path.join(__dirname, f + '.gs'), 'utf8'), ctx);
+    for (const f of ['Codigo', 'Planilha', 'Lixeira', 'Calculos', 'Fotos']) vm.runInContext(fs.readFileSync(path.join(__dirname, f + '.gs'), 'utf8'), ctx);
     const post = (d, senha = 'teste') => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ senha, ...d }) } }).t);
     const listar = () => post({ acao: 'listar' }).dados;
-    const publica = () => JSON.parse(ctx.doGet().t);
-    return { abas, ctx, post, listar, publica };
+    const publica = parameter => JSON.parse(ctx.doGet({ parameter }).t);
+    return { abas, ctx, post, listar, publica, enviados };
 }
 
 let t = montar();
@@ -47,7 +51,7 @@ assert.equal(t.post({ acao: 'listar' }).dados.length, 3);
 assert.equal(t.listar()[0].CUSTO, 10);
 
 // Lista pública: todas as obras, sem custo nem observação (com ou sem acento no cabeçalho)
-assert.deepEqual(Object.keys(t.publica()[0]), CAB.filter(c => !['CUSTO', 'OBSERVACAO'].includes(c)));
+assert.deepEqual(Object.keys(t.publica()[0]), [...CAB.filter(c => !['CUSTO', 'OBSERVACAO'].includes(c)), 'CODIGO']);
 assert.equal(t.publica().length, 3);
 t.abas.biblioteca.l[0][9] = ' Observação';
 assert.equal('Observação' in t.publica()[0], false);
@@ -91,5 +95,35 @@ assert.deepEqual(lixo.map(x => [x.ANO, x['Data de Exclusão']]), [[2010, '23/12/
 assert.equal(t.post({ acao: 'restaurar', original: lixo[0] }).sucesso, true);
 assert.equal(t.post({ acao: 'listarLixeira' }).dados.length, 1);
 assert.deepEqual({ ...t.listar()[1], NOVA: undefined }, { ...o, NOVA: undefined });
+
+// Códigos: um por obra, estáveis; linha copiada na planilha ganha outro; linha sem título fica sem
+t = montar();
+let codigos = t.listar().map(x => x.CODIGO);
+assert.equal(new Set(codigos).size, 3);
+assert.deepEqual(t.listar().map(x => x.CODIGO), codigos);
+t.abas.biblioteca.l.push([...t.abas.biblioteca.l[1]], []);
+assert.equal(new Set(t.listar().slice(0, 4).map(x => x.CODIGO)).size, 4);
+assert.equal(t.listar()[4].CODIGO, '');
+assert.deepEqual(t.listar().slice(0, 3).map(x => x.CODIGO), codigos);
+
+// Álbum: grava, troca e remove a foto de uma edição, sem senha não grava
+const foto = { acao: 'salvarFoto', codigo: codigos[1], numero: '2', imagemBase64: 'x' };
+assert.deepEqual(t.publica({ fotos: '1' }), {});
+assert.equal(t.post(foto, 'errada').sucesso, false);
+assert.equal(t.post({ ...foto, codigo: 'nada' }).sucesso, false);
+assert.equal(t.post({ ...foto, imagemBase64: '' }).sucesso, false);
+assert.deepEqual(t.enviados, []);
+assert.equal(t.post(foto).url, 'https://foto/1');
+t.post({ ...foto, numero: 1 });
+t.post(foto);
+assert.deepEqual(t.publica({ fotos: '1' }), { [codigos[1]]: { 2: 'https://foto/3', 1: 'https://foto/2' } });
+assert.equal(t.post({ acao: 'removerFoto', codigo: codigos[1], numero: '2' }).sucesso, true);
+assert.equal(t.post({ acao: 'removerFoto', codigo: codigos[1], numero: '2' }).sucesso, false);
+assert.deepEqual(t.publica({ fotos: '1' }), { [codigos[1]]: { 1: 'https://foto/2' } });
+
+// Capa de duas edições com o mesmo título vai para arquivos diferentes
+t = montar();
+t.listar().slice(0, 2).forEach(original => t.post({ original, titulo: 'Batman', imagemBase64: 'x', nomeArquivo: 'a.jpg', tipoMime: 'image/jpeg' }));
+assert.equal(new Set(t.enviados).size, 2);
 
 console.log('appscript: todos os testes passaram');

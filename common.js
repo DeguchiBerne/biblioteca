@@ -22,6 +22,19 @@ function contarAdquiridos(adquirido) {
     return n;
 }
 
+// Números das edições que tenho: "1-3,7,extra" => ['1','2','3','7','extra']; vazio ou "único" => ['1']
+function numerosDe(adquirido) {
+    const s = String(adquirido ?? '').trim();
+    if (!s || /^(único|completo|100%)$/i.test(s)) return ['1'];
+    const numeros = [];
+    s.split(',').map(parte => parte.trim()).filter(Boolean).forEach(parte => {
+        const [, ini, fim] = (parte.match(/^(\d+)\s*-\s*(\d+)$/) || []).map(Number);
+        if (fim >= ini && fim - ini < 1000) for (let n = ini; n <= fim; n++) numeros.push(String(n));
+        else numeros.push(parte);
+    });
+    return [...new Set(numeros)];
+}
+
 // Pede a senha de admin num <dialog> com campo mascarado; guarda só na aba (sessionStorage)
 function obterSenha(motivo) {
     const salva = sessionStorage.getItem('senhaAdmin');
@@ -72,6 +85,21 @@ const ehFotoReal = url => /^https:\/\/(lh\d+\.googleusercontent|drive\.google)\.
 const seloCapa = url => !String(url || '').startsWith('http') ? '' : ehFotoReal(url)
     ? '<span class="absolute top-0 inset-x-0 rounded-t bg-emerald-800/90 text-white text-[11px] font-bold text-center py-1">Foto real do meu exemplar</span>'
     : '<span class="absolute top-0 inset-x-0 rounded-t bg-black/80 text-amber-300 text-[11px] font-bold text-center py-1">Imagem da internet, não é minha foto</span>';
+
+// Fotos do álbum: { codigo da obra: { numero: url } }. Mostra as guardadas e atualiza em seguida.
+let fotos = {};
+const guardarFotos = () => { try { localStorage.setItem('fotosCache', JSON.stringify(fotos)); } catch (e) { /* cache cheio: segue sem */ } };
+async function buscarFotos() {
+    try { fotos = JSON.parse(localStorage.getItem('fotosCache')) || {}; } catch (e) { /* cache estragado: vale a rede */ }
+    try {
+        const resposta = await (await fetch(API_URL + '?fotos=1')).json();
+        if (Array.isArray(resposta) || resposta.erro) return; // servidor antigo ou com erro
+        fotos = resposta;
+        guardarFotos();
+    } catch (e) { console.warn('Fotos do álbum indisponíveis.', e); }
+}
+// Foto de uma edição: a minha ou, na falta dela, a da internet (capas.json, chave "Título#número")
+const fotoDa = (codigo, titulo, numero) => fotos[codigo]?.[numero] || capasDaInternet[`${String(titulo ?? '').trim()}#${numero}`] || '';
 
 async function listaPublica() {
     const resposta = await fetch(API_URL, { method: 'GET', redirect: 'follow' });

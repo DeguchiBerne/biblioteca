@@ -1,5 +1,7 @@
 function doGet(e) {
   try {
+    if (e && e.parameter && e.parameter.fotos) return criarRespostaCORS(listarFotos(SpreadsheetApp.getActiveSpreadsheet()));
+
     // Público: sem custo nem observação. A lista completa só sai pelo doPost, com senha
     return criarRespostaCORS(listarObras(abaPrincipal()).map(function(obra) {
       Object.keys(obra).forEach(function(campo) {
@@ -24,9 +26,6 @@ function doPost(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = abaPrincipal();
 
-    if (dados.acao === "listar") {
-      return criarRespostaCORS({ sucesso: true, dados: listarObras(sheet) });
-    }
     if (dados.acao === "listarLixeira") {
       var lixeira = ss.getSheetByName("LIXEIRA");
       return criarRespostaCORS({ sucesso: true, dados: lixeira ? listarObras(lixeira) : [] });
@@ -36,6 +35,12 @@ function doPost(e) {
     var trava = LockService.getScriptLock();
     trava.waitLock(20000);
     try {
+      if (dados.acao === "listar") {
+        garantirCodigos(sheet);
+        return criarRespostaCORS({ sucesso: true, dados: listarObras(sheet) });
+      }
+      if (dados.acao === "salvarFoto") return criarRespostaCORS(salvarFoto(dados, ss, sheet));
+      if (dados.acao === "removerFoto") return criarRespostaCORS(removerFoto(dados, ss));
       if (dados.acao === "excluir") return criarRespostaCORS(processarExclusao(dados, ss, sheet));
       if (dados.acao === "restaurar") return criarRespostaCORS(restaurarDaLixeira(dados, ss, sheet));
       if (dados.acao === "lote") return criarRespostaCORS(processarLote(dados, sheet));
@@ -44,11 +49,12 @@ function doPost(e) {
       var urlCapaFinal = dados.capa || dados.urlCapa || "";
       if (dados.imagemBase64 && dados.nomeArquivo && dados.tipoMime) {
         try {
+          // O código no nome do arquivo evita que uma edição apague a capa de outra com o mesmo título
           urlCapaFinal = processarUploadDrive(
             dados.imagemBase64,
             dados.nomeArquivo,
             dados.tipoMime,
-            dados.titulo || dados.tituloOriginal || "livro"
+            (dados.titulo || dados.tituloOriginal || "livro") + " " + ((dados.original && dados.original.CODIGO) || novoCodigo())
           );
         } catch (errImg) {
           return criarRespostaCORS({ sucesso: false, mensagem: "Erro ao fazer upload da imagem: " + errImg.toString() });

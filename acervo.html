@@ -8,7 +8,6 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="stylesheet" href="estante.css">
     <script src="common.js"></script>
     <script src="salas.js"></script>
     <!-- Tailwind CSS -->
@@ -52,9 +51,8 @@
         .alavanca-esq { left: -52px; }
         .alavanca-dir { right: -52px; }
 
-        @media (max-width: 960px) {
-            .alavanca-lateral { display: none; } /* no celular valem os botões no fim da estante */
-            .shelf-container-wrapper { padding: 25px 5px; }
+        @media (max-width: 1240px) {
+            .alavanca-lateral { display: none; } /* em tela estreita valem os botões no fim da estante */
         }
 
         #modalDetalhes > div {
@@ -84,14 +82,6 @@
             100% { transform: perspective(900px) rotateY(0deg); }
         }
 
-        .grade-capas {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-            gap: 18px 12px;
-            padding: 0 14px;
-        }
-        .card-capa { transition: transform 0.2s ease; }
-        .card-capa:hover, .card-capa:focus-visible { transform: translateY(-6px) scale(1.04); }
         .card-capa:focus-visible, .card-sala:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
 
         @media (prefers-reduced-motion: reduce) {
@@ -140,17 +130,21 @@
 
         <div id="loading" class="text-center text-slate-300 py-20 text-base drop-shadow">Carregando estante da biblioteca...</div>
 
-        <div id="estanteContainer" class="hidden shelf-container-wrapper">
+        <div id="estanteContainer" class="hidden relative max-w-[1100px] mx-auto">
             <!-- Alavancas laterais de paginação -->
             <button id="btnAnterior" aria-label="Obras anteriores" onclick="mudarPagina(-1)" class="alavanca-lateral alavanca-esq" title="Obras anteriores">◀&#xFE0E;</button>
             <button id="btnProximo" aria-label="Próximas obras" onclick="mudarPagina(1)" class="alavanca-lateral alavanca-dir" title="Próximas obras">▶&#xFE0E;</button>
 
-            <div class="text-xs text-amber-100 mb-4 italic text-center sm:text-left flex flex-col sm:flex-row items-center justify-between px-2 drop-shadow border-b border-amber-900/40 pb-2 gap-1">
+            <div class="painel max-w-3xl mx-auto text-xs text-amber-100 mb-4 text-center flex flex-col sm:flex-row items-center justify-between px-4 py-2 gap-1">
                 <span id="status-exibicao">Carregando status do acervo...</span>
-                <span class="text-[11px] text-amber-300 font-medium">Clique em uma obra para tirá-la da estante.</span>
+                <span class="text-amber-300 font-medium">Clique em uma obra para tirá-la da estante.</span>
             </div>
-            
-            <div id="prateleirasWrapper" class="space-y-6"></div>
+
+            <div class="movel">
+                <div class="movel-topo"><span class="letreiro" aria-hidden="true">Banca do Berne</span></div>
+                <div id="prateleirasWrapper"></div>
+                <div class="movel-base"></div>
+            </div>
 
             <nav aria-label="Páginas da estante" class="flex justify-center gap-3 mt-6">
                 <button type="button" id="btnAnteriorFim" onclick="mudarPagina(-1)" class="botao">&larr; Anterior</button>
@@ -177,12 +171,12 @@
         let paginaAtual = 0;
         let salaAtual = null;
         let obraAberta = ''; // título da obra no modal, para o link
-        const verPadrao = matchMedia('(max-width: 640px)').matches ? 'capas' : 'lombadas';
-        let ver = verPadrao;
-        const andaresPorEstante = 4; // 4 prateleiras por visualização
-        const itensPorPrateleira = 25; // 25 livros por prateleira
+        let ver = ''; // vazio = o jeito padrão de cada ambiente
+        // Na banca as revistas ficam de frente; na biblioteca, de lombada (menos no celular)
+        const verPadrao = () => naBiblioteca() && !matchMedia('(max-width: 640px)').matches ? 'lombadas' : 'capas';
+        const verAtual = () => ver || verPadrao();
         const minimoBox = 10; // a partir de 10 edições a coleção vira um box
-        const itensPorPagina = andaresPorEstante * itensPorPrateleira; // 100 títulos por página
+        const itensPorPagina = 100;
 
         const fontesDisponiveis = [
             'ui-sans-serif, system-ui, sans-serif',
@@ -238,6 +232,7 @@
         criarBotoesFiltro(colecao);
         desenharSalas();
         aplicarFiltros(); 
+        atualizarAlbum();
         if (obraDaUrl) {
             const obra = colecao.find(o => String(o.titulo).trim() === obraDaUrl); // shortcut: edições de mesmo título abrem a primeira; usar um código por obra se a planilha ganhar um
             obraDaUrl = '';
@@ -346,7 +341,7 @@
         }
 
         function alternarVer() {
-            ver = ver === 'capas' ? 'lombadas' : 'capas';
+            ver = verAtual() === 'capas' ? 'lombadas' : 'capas';
             aplicarFiltros();
         }
 
@@ -367,7 +362,7 @@
                 sala: salaAtual ? salaAtual.id : '',
                 q: document.getElementById('searchInput').value.trim(),
                 formato: formatoSelecionado === 'todos' ? '' : formatoSelecionado,
-                ver: ver === verPadrao ? '' : ver,
+                ver: ver === verPadrao() ? '' : ver,
                 p: paginaAtual > 0 ? paginaAtual + 1 : '',
                 obra: obraAberta
             });
@@ -390,7 +385,7 @@
             const statusExibicao = document.getElementById('status-exibicao');
             const filtrados = filtrar();
             aplicarTema();
-            document.getElementById('btnVer').innerText = ver === 'capas' ? '📚 Ver lombadas' : '🖼️ Ver capas';
+            document.getElementById('btnVer').innerText = verAtual() === 'capas' ? '📚 Ver lombadas' : '🖼️ Ver capas';
 
             const totalPaginas = Math.max(1, Math.ceil(filtrados.length / itensPorPagina));
             if (paginaAtual >= totalPaginas) paginaAtual = totalPaginas - 1;
@@ -409,34 +404,13 @@
             document.getElementById('btnProximo').disabled = document.getElementById('btnProximoFim').disabled = paginaAtual >= totalPaginas - 1;
 
             gravarEstado();
-            if (ver === 'capas' && dadosPagina.length) renderizarCapas(dadosPagina);
-            else renderizarEstantesEmPrateleiras(dadosPagina, paginaAtual);
+            renderizarPrateleiras(dadosPagina);
         }
 
         function mudarPagina(direcao) {
             paginaAtual += direcao;
             aplicarFiltros();
             document.getElementById('estanteContainer').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function renderizarCapas(dados) {
-            const grade = document.createElement('div');
-            grade.className = 'grade-capas';
-            dados.forEach((item, i) => {
-                const cor = corDaLombada(i * 149 + 31, item);
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'card-capa text-center';
-                const soTitulo = `<span class="flex items-center justify-center w-full h-40 rounded shadow border border-black/50 p-2 text-xs font-serif font-bold text-white overflow-hidden" style="background:linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),${cor}">${esc(item.titulo)}</span>`;
-                card.innerHTML = temCapa(item)
-                    ? `<span class="relative block"><img src="${esc(miniatura(item.capa))}" alt="" loading="lazy" class="w-full h-40 object-cover rounded shadow border border-black/50"><span class="absolute top-0 right-0 rounded px-1 text-[9px] font-bold ${ehFotoReal(item.capa) ? 'bg-emerald-800/90 text-white' : 'bg-black/80 text-amber-300'}">${ehFotoReal(item.capa) ? 'foto real' : 'internet'}</span></span>`
-                    : soTitulo;
-                card.innerHTML += `<span class="block mt-1 text-[11px] text-amber-100 truncate" title="${esc(item.titulo)}">${esc(item.titulo)}</span>`;
-                card.querySelector('img')?.addEventListener('error', e => { e.target.parentElement.outerHTML = soTitulo; }); // imagem fora do ar
-                card.addEventListener('click', () => abrirModalLivro(item, item.capa, cor));
-                grade.appendChild(card);
-            });
-            document.getElementById('prateleirasWrapper').replaceChildren(grade);
         }
 
         // A lombada voa da prateleira até o centro da tela; depois o livro abre
@@ -464,143 +438,136 @@
             }
         }
 
-        function criarElementoLivro(item, indexIndice, paginaIndex, andar) {
-            const titulo = item.titulo || 'Sem Título';
-            const volumesTexto = item.volumes ? item.volumes.toString().trim() : '';
-            
-            const qtdAdquirida = contarAdquiridos(item.adquirido) || 1;
-            const larguraBasePadrao = 26;
-            const larguraCalculada = larguraBasePadrao + Math.min((Math.max(qtdAdquirida, 1) - 1) * 4, larguraBasePadrao * 3);
+        // Capa como fundo por CSS; aspas e barras viram código para não quebrar o url()
+        const fundoCapa = url => `url("${miniatura(url).replace(/["\\\n]/g, encodeURIComponent)}")`;
 
-            const seed = ((paginaIndex + 1) * 97 + andar * 73) ^ (indexIndice * 149 + 31);
-            const altFator = Math.round(138 + ((seed % 15) * 6)); 
-            const tamanhoLetra = 11 + (seed % 3);
-            const familiaFonte = ehLivro(item) ? 'Georgia, serif' : fontesDisponiveis[seed % fontesDisponiveis.length];
+        const seloEdicoes = qtd => qtd > 1 ? `<span class="selo-edicoes">${qtd} edições</span>` : '';
 
-            const temCapaValida = item.capa && item.capa.toString().startsWith('http');
-            const capaUrl = temCapaValida ? item.capa : '';
-            const corAleatoriaLombada = corDaLombada(seed, item);
+        // Obra em pé, de lombada. Coleção grande vira box.
+        function criarLombada(item, i) {
+            const qtd = contarAdquiridos(item.adquirido) || 1;
+            const volumes = String(item.edicao || '').trim();
+            const seed = i * 149 + 31;
+            const livro = ehLivro(item);
+            const box = qtd >= minimoBox;
+            const cor = corDaLombada(seed, item);
+            const comArte = temCapa(item) && !(box && ehErotico(item));
 
-            const spine = document.createElement('div');
-            spine.className = `book-spine ${ehLivro(item) ? 'lombada-livro' : 'lombada-gibi'}`;
-            spine.style.backgroundColor = corAleatoriaLombada;
-            spine.style.height = `${altFator}px`;
-            spine.style.width = `${larguraCalculada}px`;
+            const lombada = document.createElement('div');
+            lombada.className = `lombada ${box ? 'lombada-box' : livro ? 'lombada-livro' : 'lombada-gibi'} ${comArte ? 'com-capa' : ''}`;
+            lombada.style.backgroundColor = cor;
+            if (comArte) lombada.style.setProperty('--capa', fundoCapa(item.capa));
+            const altura = box ? 178 : livro ? 152 + (seed % 10) * 4 : normalizar(item.formato) === 'formatinho' ? 142 : 172 + (seed % 3) * 2;
+            const largura = box ? 126 : livro ? 32 + (seed % 5) * 3 : Math.min(26 + (qtd - 1) * 5, 70);
+            lombada.style.height = altura + 'px';
+            lombada.style.width = largura + 'px';
 
-            if (temCapaValida) {
-                spine.classList.add('com-capa');
-                spine.style.setProperty('--capa', `url("${miniatura(capaUrl).replace(/["\\\n]/g, encodeURIComponent)}")`);
-            }
-            const ehBox = qtdAdquirida >= minimoBox;
-            if (ehBox) {
-                spine.classList.add('lombada-box');
-                if (ehErotico(item)) spine.classList.remove('com-capa');
-                spine.style.height = '190px';
-                spine.style.width = `${Math.min(100 + qtdAdquirida, 160)}px`;
-            }
-
-            tornarClicavel(spine, ehBox ? `Box ${titulo}, ${qtdAdquirida} edições` : volumesTexto ? `${titulo}, volumes: ${volumesTexto}` : titulo);
-            spine.addEventListener('click', async () => {
-                if (spine.style.visibility === 'hidden') return; // já está saindo
-                await tirarDaEstante(spine);
-                spine.focus({ preventScroll: true });
-                abrirModalLivro(item, capaUrl, corAleatoriaLombada);
+            tornarClicavel(lombada, qtd > 1 ? `${box ? 'Box ' : ''}${item.titulo}, ${qtd} edições` : String(item.titulo));
+            lombada.addEventListener('click', async () => {
+                if (lombada.style.visibility === 'hidden') return; // já está saindo
+                await tirarDaEstante(lombada);
+                lombada.focus({ preventScroll: true });
+                abrirModalLivro(item, item.capa, cor);
             });
-
-            spine.innerHTML = ehBox ? `
-                <div class="box-selo">${qtdAdquirida} edições</div>
-                <div class="box-titulo" title="${esc(titulo)}">${esc(titulo)}</div>
-            ` : `
-                <div></div>
-                <div class="book-title-vertical" title="${esc(titulo)}" style="font-size: ${tamanhoLetra}px; font-family: ${familiaFonte}; max-height: ${altFator - 50}px;">${esc(titulo)}</div>
-                <div class="text-center text-amber-100 font-semibold truncate z-10" style="font-size: ${Math.max(tamanhoLetra - 1, 9)}px;" title="${esc(volumesTexto)}">${esc(volumesTexto)}</div>
-            `;
-
-            return spine;
+            const fonte = livro ? 'Georgia, serif' : fontesDisponiveis[seed % fontesDisponiveis.length];
+            lombada.innerHTML = box
+                ? `${seloEdicoes(qtd)}<span class="box-titulo">${esc(item.titulo)}</span>`
+                : `<span class="lombada-titulo" style="font-family:${fonte}">${esc(item.titulo)}</span>${volumes && volumes.length < 5 ? `<span class="lombada-numero">${esc(volumes)}</span>` : ''}`;
+            lombada.title = item.titulo;
+            return { el: lombada, largura };
         }
 
-        function renderizarEstantesEmPrateleiras(dados, paginaIndex) {
-            const wrapper = document.getElementById('prateleirasWrapper');
-            wrapper.innerHTML = '';
+        // Obra de frente, com etiqueta na borda da prateleira
+        function criarCapa(item, i, largura) {
+            const qtd = contarAdquiridos(item.adquirido) || 1;
+            const cor = corDaLombada(i * 149 + 31, item);
+            const capa = document.createElement('button');
+            capa.type = 'button';
+            capa.className = 'exposta';
+            capa.style.width = largura + 'px';
+            capa.setAttribute('aria-label', qtd > 1 ? `${item.titulo}, ${qtd} edições` : String(item.titulo));
+            capa.title = item.titulo;
+            const soTitulo = `<span class="exposta-titulo" style="background-color:${cor}">${esc(item.titulo)}</span>`;
+            capa.innerHTML = `<span class="exposta-frente ${qtd >= minimoBox ? 'exposta-box' : qtd > 1 ? 'exposta-pilha' : ''}">${temCapa(item)
+                ? `<img src="${esc(miniatura(item.capa))}" alt="" loading="lazy"><span class="selo-origem ${ehFotoReal(item.capa) ? 'selo-real' : ''}">${ehFotoReal(item.capa) ? 'foto real' : 'internet'}</span>`
+                : soTitulo}${seloEdicoes(qtd)}</span><span class="etiqueta">${esc(item.titulo)}</span>`;
+            capa.querySelector('img')?.addEventListener('error', e => { // imagem fora do ar
+                e.target.nextElementSibling.remove();
+                e.target.outerHTML = soTitulo;
+            });
+            capa.addEventListener('click', () => abrirModalLivro(item, item.capa, cor));
+            return { el: capa, largura };
+        }
 
-            if (dados.length === 0) {
-                wrapper.innerHTML = `
-                    <div class="shelf p-8 text-center text-slate-300 italic text-sm justify-center">
-                        Nenhuma obra nesta estante.
-                    </div>
-                `;
-                return;
-            }
+        // Enche cada prateleira até a largura dela acabar e passa para a próxima
+        function renderizarPrateleiras(dados) {
+            const movel = document.getElementById('prateleirasWrapper');
+            const util = Math.floor(movel.clientWidth * 0.85); // o resto são as colunas laterais da imagem
+            const deFrente = verAtual() === 'capas';
+            const larguraCapa = Math.floor(util / Math.max(2, Math.floor(util / (util < 500 ? 88 : 116))));
+            const prateleiras = [];
+            let atual = null, livre = 0;
+            const nova = () => {
+                atual = document.createElement('div');
+                atual.className = `prateleira ${deFrente ? 'prateleira-capas' : ''}`;
+                prateleiras.push(atual);
+                livre = util;
+            };
+            // O último livro da fileira se apoia nos outros quando sobra espaço
+            const inclinar = () => { if (!deFrente && livre > 60 && atual.children.length > 3 && atual.lastChild.matches('.lombada-livro, .lombada-gibi')) atual.lastChild.classList.add('inclinada'); };
 
-            for (let andar = 0; andar < andaresPorEstante; andar++) {
-                const inicioLote = andar * itensPorPrateleira;
-                const lote = dados.slice(inicioLote, inicioLote + itensPorPrateleira);
+            nova();
+            dados.forEach((item, i) => {
+                const obra = deFrente ? criarCapa(item, i, larguraCapa) : criarLombada(item, i);
+                if (obra.largura > livre) nova();
+                atual.appendChild(obra.el);
+                livre -= obra.largura;
+            });
+            inclinar();
+            if (!dados.length) atual.innerHTML = '<p class="prateleira-vazia">Nenhuma obra nesta estante.</p>';
+            if (prateleiras.length < 2) nova(); // o móvel tem pelo menos duas prateleiras
+            movel.replaceChildren(...prateleiras);
+        }
 
-                if (lote.length === 0 && andar > 0) continue; 
+        let larguraDaTela = innerWidth;
+        addEventListener('resize', () => {
+            if (innerWidth === larguraDaTela) return; // no celular a barra de endereço muda só a altura
+            larguraDaTela = innerWidth;
+            aplicarFiltros();
+        });
 
-                const shelfDiv = document.createElement('div');
-                shelfDiv.className = 'shelf card-organizando';
-                shelfDiv.style.animationDelay = `${andar * 0.1}s`;
+        // Todas as edições da coleção, com foto ou só o número
+        function htmlAlbum(item) {
+            const numeros = numerosDe(item.adquirido);
+            if (numeros.length < 2) return '';
+            return `<section class="detalhe-fundo relative z-30 p-5" aria-label="Edições da coleção">
+                <h3 class="titulo text-xl mb-3 text-center">${numeros.length} edições na coleção</h3>
+                <div class="album">${numeros.map(numero => {
+                    const url = fotoDa(item.codigo, item.titulo, numero);
+                    return url
+                        ? `<button type="button" class="album-espaco" data-foto="${esc(url)}" aria-label="Ver a edição ${esc(numero)}"><img src="${esc(miniatura(url))}" alt="" loading="lazy"><span class="album-numero">${esc(numero)}</span></button>`
+                        : `<div class="album-espaco"><span>${esc(numero)}</span></div>`;
+                }).join('')}</div>
+            </section>`;
+        }
 
-                // Dividir o lote ao meio: metade esquerda e metade direita
-                const meio = Math.ceil(lote.length / 2);
-                const loteEsquerda = lote.slice(0, meio);
-                const loteDireita = lote.slice(meio);
+        let itemAberto = null;
+        function desenharAlbum() {
+            const conteudo = document.getElementById('modalConteudo');
+            const album = document.getElementById('albumObra');
+            album.innerHTML = htmlAlbum(itemAberto);
+            album.querySelectorAll('[data-foto]').forEach(b => b.addEventListener('click', () => {
+                const url = b.dataset.foto;
+                conteudo.querySelector('.capa-abrindo').innerHTML = `${seloCapa(url)}<img src="${esc(url)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-lg border border-black/50" alt="${esc(b.getAttribute('aria-label').replace('Ver a', 'Capa da'))}">`;
+                conteudo.scrollTo({ top: 0, behavior: 'smooth' });
+            }));
+        }
 
-                // Grupos de alinhamento nas pontas
-                const grupoEsq = document.createElement('div');
-                grupoEsq.className = 'shelf-side-group left';
-
-                const grupoDir = document.createElement('div');
-                grupoDir.className = 'shelf-side-group right';
-
-                // Definir 2 a 3 espaços vazios (gaps) distribuídos no andar equivalentes a 3+ livros de largura (78px a 115px)
-                const qtdGapsTotal = 2 + ((paginaIndex + andar) % 2); // alterna entre 2 e 3 espaços
-                
-                // Distribuir os gaps de forma inteligente entre os grupos
-                const qtdGapsEsq = Math.ceil(qtdGapsTotal / 2);
-                const qtdGapsDir = qtdGapsTotal - qtdGapsEsq;
-
-                // Pontos de inserção no lado esquerdo
-                const passoEsq = Math.max(1, Math.floor(loteEsquerda.length / (qtdGapsEsq + 1)));
-                const indicesGapsEsq = [];
-                for (let g = 1; g <= qtdGapsEsq; g++) {
-                    indicesGapsEsq.push(g * passoEsq);
-                }
-
-                // Renderizar lado esquerdo com os espaços vazios
-                loteEsquerda.forEach((item, idx) => {
-                    grupoEsq.appendChild(criarElementoLivro(item, idx, paginaIndex, andar));
-                    if (indicesGapsEsq.includes(idx + 1)) {
-                        const gap = document.createElement('div');
-                        gap.className = 'shelf-gap';
-                        gap.style.width = `${78 + (((paginaIndex * 7 + andar * 11 + idx) % 4) * 12)}px`;
-                        grupoEsq.appendChild(gap);
-                    }
-                });
-
-                // Pontos de inserção no lado direito
-                const passoDir = Math.max(1, Math.floor(loteDireita.length / (qtdGapsDir + 1)));
-                const indicesGapsDir = [];
-                for (let g = 1; g <= qtdGapsDir; g++) {
-                    indicesGapsDir.push(g * passoDir);
-                }
-
-                // Renderizar lado direito com os espaços vazios
-                loteDireita.forEach((item, idx) => {
-                    if (indicesGapsDir.includes(idx + 1)) {
-                        const gap = document.createElement('div');
-                        gap.className = 'shelf-gap';
-                        gap.style.width = `${78 + (((paginaIndex * 5 + andar * 9 + idx) % 4) * 12)}px`;
-                        grupoDir.appendChild(gap);
-                    }
-                    grupoDir.appendChild(criarElementoLivro(item, meio + idx, paginaIndex, andar));
-                });
-
-                shelfDiv.appendChild(grupoEsq);
-                shelfDiv.appendChild(grupoDir);
-                wrapper.appendChild(shelfDiv);
-            }
+        // A lista e as fotos podem chegar da rede com a obra já aberta
+        function atualizarAlbum() {
+            if (!obraAberta) return;
+            itemAberto = colecao.find(o => itemAberto.codigo ? o.codigo === itemAberto.codigo : String(o.titulo).trim() === obraAberta) || itemAberto;
+            desenharAlbum();
         }
 
         function abrirModalLivro(item, capaUrl, corBase) {
@@ -637,7 +604,7 @@
             `;
 
             for (let [chave, valor] of Object.entries(item)) {
-                if (['titulo', 'formato', 'custo', 'capa'].includes(chave)) continue;
+                if (['titulo', 'formato', 'custo', 'capa', 'codigo'].includes(chave)) continue;
                 if (valor !== undefined && valor !== null && valor !== '') {
                     let nomeChave = chave.replace(/_/g, ' ').toUpperCase();
                     paginaDireita += `
@@ -655,7 +622,10 @@
                 </div>
             `;
 
-            conteudo.innerHTML = paginaEsquerda + paginaDireita;
+            conteudo.innerHTML = paginaEsquerda + paginaDireita + '<div id="albumObra" class="md:col-span-2"></div>';
+            itemAberto = item;
+            desenharAlbum();
+            conteudo.scrollTop = 0;
             modal.classList.remove('hidden');
         }
 
@@ -696,6 +666,7 @@
         paginaAtual = Math.max((parseInt(params.get('p')) || 1) - 1, 0);
 
         aplicarTema();
+        buscarFotos().then(atualizarAlbum);
         carregarDados();
     </script>
 </body>
