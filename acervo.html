@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="icon-192.png?v=2">
     <script src="common.js"></script>
     <script src="salas.js"></script>
+    <script src="colecoes.js"></script>
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="tailwind.css">
     <link rel="stylesheet" href="temas.css">
@@ -172,6 +173,7 @@
         let paginaAtual = 0;
         let salaAtual = null;
         let obraAberta = ''; // título da obra no modal, para o link
+        let colecaoAberta = null; // box de onde a obra do modal saiu
         let ver = ''; // vazio = o jeito padrão de cada ambiente
         // Na banca as revistas ficam de frente; na biblioteca, de lombada (menos no celular)
         const verPadrao = () => naBiblioteca() && !matchMedia('(max-width: 640px)').matches ? 'lombadas' : 'capas';
@@ -234,6 +236,11 @@
         desenharSalas();
         aplicarFiltros(); 
         atualizarAlbum();
+        if (colecaoDaUrl) {
+            const box = COLECOES.find(c => c.nome === colecaoDaUrl);
+            colecaoDaUrl = '';
+            if (box) abrirColecao(criarBox(box, colecao), '#b88a3e');
+        }
         if (obraDaUrl) {
             const obra = colecao.find(o => String(o.titulo).trim() === obraDaUrl); // shortcut: edições de mesmo título abrem a primeira; usar um código por obra se a planilha ganhar um
             obraDaUrl = '';
@@ -365,6 +372,7 @@
                 formato: formatoSelecionado === 'todos' ? '' : formatoSelecionado,
                 ver: ver === verPadrao() ? '' : ver,
                 p: paginaAtual > 0 ? paginaAtual + 1 : '',
+                colecao: colecaoAberta ? colecaoAberta.titulo : '',
                 obra: obraAberta
             });
         }
@@ -372,7 +380,7 @@
         function filtrar() {
             const termoBusca = normalizar(document.getElementById('searchInput').value);
             return colecao.filter(item => {
-                const titulo = normalizar([item.titulo, item['estilo literário'], item.edicao].join(' '));
+                const titulo = normalizar([item.titulo, item['estilo literário'], item.edicao, colecaoDoCodigo.get(item.codigo)?.nome].join(' '));
                 const formatoItem = item.formato ? item.formato.toString().trim() : 'Indefinido';
                 
                 const matchTexto = termoBusca === '' || titulo.includes(termoBusca);
@@ -384,7 +392,8 @@
 
         function aplicarFiltros() {
             const statusExibicao = document.getElementById('status-exibicao');
-            const filtrados = filtrar();
+            const obras = filtrar();
+            const filtrados = juntarColecoes(obras, colecao);
             aplicarTema();
             document.getElementById('btnVer').innerText = verAtual() === 'capas' ? '📚 Ver lombadas' : '🖼️ Ver capas';
 
@@ -396,7 +405,7 @@
             const dadosPagina = filtrados.slice(inicio, fim);
 
             if (filtrados.length > 0) {
-                statusExibicao.innerHTML = `Mostrando obras <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> (Página ${paginaAtual + 1} de ${totalPaginas})`;
+                statusExibicao.innerHTML = `Mostrando <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> ${filtrados.length < obras.length ? `na estante, com ${obras.length} obras` : 'obras'} (Página ${paginaAtual + 1} de ${totalPaginas})`;
             } else {
                 statusExibicao.innerText = `Nenhuma obra encontrada com os critérios informados.`;
             }
@@ -443,17 +452,19 @@
         // Capa como fundo por CSS; aspas e barras viram código para não quebrar o url()
         const fundoCapa = url => `url("${miniatura(url).replace(/["\\\n]/g, encodeURIComponent)}")`;
 
+        const edicoesDe = item => item.volumes ? item.volumes.reduce((n, o) => n + edicoesDe(o), 0) : contarAdquiridos(item.adquirido) || 1;
+        const ehBox = item => Boolean(item.volumes) || edicoesDe(item) >= minimoBox;
         const seloEdicoes = qtd => qtd > 1 ? `<span class="selo-edicoes">${qtd} edições</span>` : '';
 
         // Obra em pé, de lombada. Coleção grande vira box.
         function criarLombada(item, i) {
-            const qtd = contarAdquiridos(item.adquirido) || 1;
+            const qtd = edicoesDe(item);
             const volumes = String(item.edicao || '').trim();
             const seed = i * 149 + 31;
             const livro = ehLivro(item);
-            const box = qtd >= minimoBox;
+            const box = ehBox(item);
             const cor = corDaLombada(seed, item);
-            const comArte = temCapa(item) && !(box && ehErotico(item));
+            const comArte = temCapa(item) && !(box && (item.volumes || [item]).some(ehErotico));
 
             const lombada = document.createElement('div');
             lombada.className = `lombada ${box ? 'lombada-box' : livro ? 'lombada-livro' : 'lombada-gibi'} ${comArte ? 'com-capa' : ''}`;
@@ -481,7 +492,7 @@
 
         // Obra de frente, com etiqueta na borda da prateleira
         function criarCapa(item, i, largura) {
-            const qtd = contarAdquiridos(item.adquirido) || 1;
+            const qtd = edicoesDe(item);
             const cor = corDaLombada(i * 149 + 31, item);
             const capa = document.createElement('button');
             capa.type = 'button';
@@ -490,7 +501,7 @@
             capa.setAttribute('aria-label', qtd > 1 ? `${item.titulo}, ${qtd} edições` : String(item.titulo));
             capa.title = item.titulo;
             const soTitulo = `<span class="exposta-titulo" style="background-color:${cor}">${esc(item.titulo)}</span>`;
-            capa.innerHTML = `<span class="exposta-frente ${qtd >= minimoBox ? 'exposta-box' : qtd > 1 ? 'exposta-pilha' : ''}">${temCapa(item)
+            capa.innerHTML = `<span class="exposta-frente ${ehBox(item) ? 'exposta-box' : qtd > 1 ? 'exposta-pilha' : ''}">${temCapa(item)
                 ? `<img src="${esc(miniatura(item.capa))}" alt="" loading="lazy"><span class="selo-origem ${ehFotoReal(item.capa) ? 'selo-real' : ''}">${ehFotoReal(item.capa) ? 'foto real' : 'internet'}</span>`
                 : soTitulo}${seloEdicoes(qtd)}</span><span class="etiqueta">${esc(item.titulo)}</span>`;
             capa.querySelector('img')?.addEventListener('error', e => { // imagem fora do ar
@@ -572,7 +583,38 @@
             desenharAlbum();
         }
 
+        // Box aberto: os volumes de frente; clicar em um abre a obra
+        function abrirColecao(box, corBase) {
+            const modal = document.getElementById('modalDetalhes');
+            const modalBox = document.getElementById('modalBoxContainer');
+            colecaoAberta = box;
+            colecaoAberta.cor = corBase;
+            obraAberta = '';
+            gravarEstado();
+            modalBox.classList.toggle('tema-biblioteca', ehLivro(box));
+            modalBox.classList.toggle('tema-banca', !ehLivro(box));
+            modalBox.classList.add('mostra-colecao');
+            modalBox.style.borderColor = corBase;
+            const conteudo = document.getElementById('modalConteudo');
+            conteudo.innerHTML = `<section class="detalhe-fundo md:col-span-2 p-5 sm:p-7 text-center">
+                <h2 class="titulo text-2xl px-8">${esc(box.titulo)}</h2>
+                <p class="text-sm text-slate-200 mt-1">${box.volumes.length} obras, ${edicoesDe(box)} edições na coleção</p>
+                <div id="volumesColecao" class="volumes-colecao"></div>
+                <button type="button" onclick="compartilhar(this)" class="botao botao-destaque mt-5">Compartilhar esta coleção</button>
+            </section>`;
+            document.getElementById('volumesColecao').append(...box.volumes.map((o, i) => criarCapa(o, i, 116).el));
+            conteudo.scrollTop = 0;
+            modal.classList.remove('hidden');
+        }
+
+        function voltarColecao() {
+            const titulo = obraAberta;
+            abrirColecao(colecaoAberta, colecaoAberta.cor);
+            [...document.querySelectorAll('#volumesColecao .exposta')].find(b => b.title.trim() === titulo)?.focus();
+        }
+
         function abrirModalLivro(item, capaUrl, corBase) {
+            if (item.volumes) return abrirColecao(item, corBase);
             const modal = document.getElementById('modalDetalhes');
             const modalBox = document.getElementById('modalBoxContainer');
             obraAberta = String(item.titulo).trim();
@@ -581,6 +623,7 @@
 
             modalBox.classList.toggle('tema-biblioteca', ehLivro(item));
             modalBox.classList.toggle('tema-banca', !ehLivro(item));
+            modalBox.classList.remove('mostra-colecao');
             modalBox.style.borderColor = corBase;
 
             const temCapaReal = capaUrl && capaUrl.startsWith('http');
@@ -592,6 +635,7 @@
                     <div class="relative capa-abrindo">${seloCapa(capaUrl)}<img src="${esc(imagemExibida)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra"></div>
                     <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.formato || 'Acervo')}</span>
                     <button type="button" onclick="compartilhar(this)" class="botao botao-destaque relative mt-3">Compartilhar esta obra</button>
+                    ${colecaoAberta ? `<button type="button" id="btnVoltarColecao" onclick="voltarColecao()" class="botao relative mt-3">&larr; Voltar para ${esc(colecaoAberta.titulo)}</button>` : ''}
                 </div>
             `;
 
@@ -630,18 +674,20 @@
             desenharAlbum();
             conteudo.scrollTop = 0;
             modal.classList.remove('hidden');
+            document.getElementById('btnVoltarColecao')?.focus({ preventScroll: true }); // o volume clicado sumiu da tela
         }
 
         function fecharModal() {
             document.getElementById('modalDetalhes').classList.add('hidden');
             obraAberta = '';
+            colecaoAberta = null;
             gravarEstado();
         }
 
         async function compartilhar(botao) {
-            const url = location.origin + location.pathname + '?' + new URLSearchParams({ obra: obraAberta });
+            const url = location.origin + location.pathname + '?' + new URLSearchParams(obraAberta ? { obra: obraAberta } : { colecao: colecaoAberta.titulo });
             try {
-                if (navigator.share) return await navigator.share({ title: obraAberta, url });
+                if (navigator.share) return await navigator.share({ title: obraAberta || colecaoAberta.titulo, url });
                 await navigator.clipboard.writeText(url);
                 botao.innerText = 'Link copiado!';
             } catch (e) {
@@ -665,6 +711,7 @@
         formatoSelecionado = params.get('formato') || '';
         salaAtual = SALAS.find(s => s.id === params.get('sala')) || null;
         if (['capas', 'lombadas'].includes(params.get('ver'))) ver = params.get('ver');
+        let colecaoDaUrl = (params.get('colecao') || '').trim();
         let obraDaUrl = (params.get('obra') || '').trim();
         paginaAtual = Math.max((parseInt(params.get('p')) || 1) - 1, 0);
 

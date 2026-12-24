@@ -347,3 +347,10 @@ button.painel:hover { filter: brightness(1.25); }
 @media (max-width: 640px) { .berninho-corpo { width: 112px; } .berninho-balao::after { right: 48px; } }
 @media (prefers-reduced-motion: reduce) { .berninho-corpo, .berninho-dormindo .berninho-corpo { animation: none; transition: none; } }
 @media print { .berninho { display: none; } }
+
+/* Box de coleção aberto no modal */
+.volumes-colecao { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 14px; margin-top: 20px; }
+.mostra-colecao .dobra-livro { display: none; }
+/* Aqui o título inteiro aparece: é ele que diferencia os volumes */
+.volumes-colecao .exposta { height: auto; flex-direction: column; justify-content: flex-start; align-items: center; }
+.volumes-colecao .etiqueta { position: static; margin-top: 8px; max-width: 116px; white-space: normal; }
