@@ -315,33 +315,35 @@ button.painel:hover { filter: brightness(1.25); }
     .porta:hover, .porta:focus-visible { transform: none; }
 }
 
-/* Berninho, o ajudante (berninho.js). Cada imagem tem 6 poses lado a lado, de 320x264 */
+/* Berninho, o ajudante (berninho.js). Cada imagem tem 4 movimentos (linhas) de 36 quadros de 210x240 */
 .tema-biblioteca { --berninho: url('berninho/biblioteca.webp'); }
 .tema-banca { --berninho: url('berninho/banca.webp'); }
 .berninho { position: fixed; right: 8px; bottom: 6px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
 .berninho > * { pointer-events: auto; }
 .berninho-corpo {
-    width: 200px;
-    aspect-ratio: 320 / 264;
-    background: var(--berninho) calc(var(--pose, 0) * 20%) 0 / 600% 100% no-repeat;
+    width: 190px;
+    aspect-ratio: 210 / 240;
+    background: var(--berninho) 0 0 / 3600% 400% no-repeat;
     filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7));
-    transform-origin: 50% 100%;
-    animation: berninho-respira 3s ease-in-out infinite;
+    transform-origin: 100% 100%;
+    transition: scale 0.5s ease-out;
 }
+/* Sem uso: ele se enrola (3 s) e encolhe no canto */
+.berninho-dormindo .berninho-corpo { scale: 0.6; transition: scale 1s ease-in-out 2.2s; animation: berninho-respira 4s ease-in-out 3.2s infinite; }
 .berninho-corpo:hover { filter: drop-shadow(0 0 10px var(--titulo)); }
 .berninho-corpo:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; border-radius: 12px; }
-@keyframes berninho-respira { 50% { transform: scale(1.02, 0.97); } }
+@keyframes berninho-respira { 50% { transform: scale(1.02, 0.96); } }
 .berninho-balao { position: relative; width: min(300px, calc(100vw - 24px)); margin-bottom: 14px; padding: 14px; background: var(--detalhe-fundo); color: #fff; font-size: 0.9rem; line-height: 1.4; border-width: 2px; }
 .berninho-balao p { padding-right: 24px; }
-.berninho-balao::after { content: ''; position: absolute; right: 90px; bottom: -11px; width: 18px; height: 18px; background: var(--detalhe-fundo); border: solid var(--borda); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.berninho-balao::after { content: ''; position: absolute; right: 86px; bottom: -11px; width: 18px; height: 18px; background: var(--detalhe-fundo); border: solid var(--borda); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .berninho-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .berninho-opcoes .botao { font-size: 0.75rem; padding: 6px 10px; }
 .berninho-fechar { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; color: #fff; }
 /* Escondido: sobra só a cabeça espiando no canto */
 .berninho-escondido { bottom: 0; }
-.berninho-escondido .berninho-corpo { width: 92px; aspect-ratio: 320 / 125; background-size: 600% auto; animation: none; opacity: 0.8; }
+.berninho-escondido .berninho-corpo { width: 110px; aspect-ratio: 2; background-size: 3600% auto; background-position: 0 -8px !important; opacity: 0.8; }
 .berninho-escondido .berninho-corpo:hover, .berninho-escondido .berninho-corpo:focus-visible { opacity: 1; }
 .berninho-alvo { outline: 4px solid #fcd34d !important; outline-offset: 6px; border-radius: 8px; }
 @media (max-width: 640px) { .berninho-corpo { width: 112px; } .berninho-balao::after { right: 48px; } }
-@media (prefers-reduced-motion: reduce) { .berninho-corpo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .berninho-corpo, .berninho-dormindo .berninho-corpo { animation: none; transition: none; } }
 @media print { .berninho { display: none; } }

@@ -72,23 +72,38 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     const tema = () => (raiz.closest('.tema-banca, .tema-biblioteca') || document.body).classList.contains('tema-banca') ? 'banca' : 'biblioteca';
     const falas = () => FALAS_BERNINHO[tema()];
 
-    // Poses, na ordem da imagem
-    const POSES = ['parado', 'falando', 'apontando', 'pensando', 'dormindo', 'festa'];
-    const pose = nome => corpo.style.setProperty('--pose', POSES.indexOf(nome));
-    let boca, sono;
-    function animar(nome, mensagem) {
-        clearInterval(boca);
-        pose(nome);
-        if (nome !== 'falando' || semMovimento.matches) return;
-        let trocas = Math.min(16, Math.ceil(mensagem.length / 6));
-        boca = setInterval(() => {
-            pose(trocas % 2 ? 'falando' : 'parado');
-            if (--trocas < 0) { clearInterval(boca); pose('falando'); }
-        }, 220);
+    // Movimentos, na ordem das linhas da imagem: 36 quadros cada, todos começando com ele em pé
+    const MOVIMENTOS = ['parado', 'falando', 'festa', 'enrolar'];
+    let quadros, sono, dormindo = false, despertando = false, proximo;
+    function mover(nome, { vezes = 1, volta = false, depois = null } = {}) {
+        if (quadros) quadros.cancel();
+        corpo.style.backgroundPositionY = MOVIMENTOS.indexOf(nome) * 100 / 3 + '%';
+        if (semMovimento.matches) { corpo.style.backgroundPositionX = nome === 'enrolar' ? '100%' : '0%'; return; }
+        quadros = corpo.animate({ backgroundPositionX: ['0%', '100%'] }, {
+            duration: volta ? 1200 : 3000, iterations: vezes, direction: volta ? 'reverse' : 'normal', easing: 'steps(36, jump-none)', fill: 'forwards'
+        });
+        quadros.onfinish = depois;
+    }
+    const ficarParado = () => mover('parado', { vezes: 4, depois: () => mover('festa', { depois: ficarParado }) });
+    function animar(nome, mensagem = '') {
+        const falarUmPouco = () => mover('falando', { vezes: Math.ceil(mensagem.length / 45) || 1, depois: ficarParado });
+        proximo = nome === 'parado' ? ficarParado : nome === 'festa' ? () => mover('festa', { depois: falarUmPouco }) : falarUmPouco;
+        if (dormindo && !semMovimento.matches) { // desenrola antes de fazer o que foi pedido
+            despertando = true;
+            mover('enrolar', { volta: true, depois: () => { despertando = false; proximo(); } });
+        } else if (!despertando) proximo();
+        dormindo = false;
+        raiz.classList.remove('berninho-dormindo');
+    }
+    function dormir() {
+        if (!balao.hidden || quieto()) return;
+        dormindo = true;
+        raiz.classList.add('berninho-dormindo');
+        mover('enrolar');
     }
     function acordar() {
         clearTimeout(sono);
-        sono = setTimeout(() => { if (balao.hidden) animar('dormindo'); }, 45000);
+        sono = setTimeout(dormir, 25000);
     }
 
     // botoes: [[rótulo, ação], ...]
@@ -121,7 +136,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     const VOLTAR = ['Outra ajuda', () => menu()];
     function mostrar(seletor, mensagem, botoes = [VOLTAR]) {
         const alvo = document.querySelector(seletor);
-        falar(mensagem, botoes, 'apontando');
+        falar(mensagem, botoes);
         if (!alvo) return;
         alvo.scrollIntoView({ block: 'center', behavior: semMovimento.matches ? 'auto' : 'smooth' });
         alvo.classList.add('berninho-alvo');
@@ -167,6 +182,8 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     }
     function esconder() {
         calar();
+        if (quadros) quadros.cancel();
+        despertando = false;
         raiz.classList.add('berninho-escondido');
         lembrar('berninhoEscondido', '1');
         pintarCorpo();
@@ -180,6 +197,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
             menu();
         } else if (balao.hidden) menu(); else calar();
     });
+    ['mouseenter', 'focus'].forEach(evento => corpo.addEventListener(evento, () => { if (dormindo) { animar('parado'); acordar(); } }));
     raiz.querySelector('.berninho-fechar').addEventListener('click', calar);
     raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && !balao.hidden) calar(); });
 
@@ -197,7 +215,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
             document.getElementById('searchInput').value = '';
             calar();
             entrarNaSala('');
-        }], VOLTAR], 'pensando');
+        }], VOLTAR]);
         else if (!semNada && vazio && !quieto()) calar();
         vazio = semNada;
     };
@@ -216,7 +234,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
 
     let visto = '', pronto = false;
     try { visto = localStorage.getItem('berninhoVisto'); if (localStorage.getItem('berninhoEscondido')) raiz.classList.add('berninho-escondido'); } catch (e) { /* sem armazenamento: trata como primeira visita */ }
-    pose('parado');
+    if (!quieto()) animar('parado');
     pintarCorpo();
     acordar();
     // Só puxa conversa sozinho na primeira visita; depois espera ser chamado
