@@ -73,24 +73,38 @@ const seloCapa = url => !String(url || '').startsWith('http') ? '' : ehFotoReal(
     ? '<span class="absolute top-0 inset-x-0 rounded-t bg-emerald-800/90 text-white text-[11px] font-bold text-center py-1">Foto real do meu exemplar</span>'
     : '<span class="absolute top-0 inset-x-0 rounded-t bg-black/80 text-amber-300 text-[11px] font-bold text-center py-1">Imagem da internet, não é minha foto</span>';
 
+async function listaPublica() {
+    const resposta = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
+    if (!resposta.ok) throw new Error('Erro na resposta do servidor (Status: ' + resposta.status + ')');
+    const bruto = await resposta.json();
+    return Array.isArray(bruto) ? bruto : (bruto.dados || bruto.resultado || []);
+}
+
+async function listaCompleta() {
+    const senha = await obterSenha('Abrir o painel');
+    if (!senha) throw new Error('O painel só abre com a senha.');
+    const resposta = await postar({ acao: 'listar', senha });
+    if (!resposta.sucesso) throw new Error(resposta.mensagem || resposta.erro || 'Erro ao carregar o acervo.');
+    return resposta.dados;
+}
+
 // Busca a lista de obras. Com cache, mostra a última resposta na hora (aoReceber(lista)) e
 // chama aoReceber de novo só se a resposta nova for diferente. Sem cache, só chama com a resposta nova.
-async function buscarLista(aoReceber, usarCache = true) {
-    const CHAVE = 'acervoCache';
-    const guardado = usarCache ? localStorage.getItem(CHAVE) : null;
+// Com comSenha (painel), traz também custo e observação, e a cópia guardada some ao fechar a aba.
+async function buscarLista(aoReceber, usarCache = true, comSenha = false) {
+    const CHAVE = comSenha ? 'acervoPainel' : 'acervoCache';
+    const guarda = comSenha ? sessionStorage : localStorage;
+    const guardado = usarCache ? guarda.getItem(CHAVE) : null;
     let mostrou = false;
     try { capasDaInternet = await (await fetch('capas.json')).json(); } catch (e) { /* sem o arquivo, vale só a planilha */ }
     if (guardado) {
-        try { aoReceber(JSON.parse(guardado)); mostrou = true; } catch (e) { localStorage.removeItem(CHAVE); }
+        try { aoReceber(JSON.parse(guardado)); mostrou = true; } catch (e) { guarda.removeItem(CHAVE); }
     }
     try {
-        const resposta = await fetch(API_URL, { method: 'GET', redirect: 'follow' });
-        if (!resposta.ok) throw new Error('Erro na resposta do servidor (Status: ' + resposta.status + ')');
-        const bruto = await resposta.json();
-        const lista = Array.isArray(bruto) ? bruto : (bruto.dados || bruto.resultado || []);
+        const lista = await (comSenha ? listaCompleta() : listaPublica());
         const texto = JSON.stringify(lista);
         if (texto !== guardado) {
-            try { localStorage.setItem(CHAVE, texto); } catch (e) { /* cache cheio: segue sem */ }
+            try { guarda.setItem(CHAVE, texto); } catch (e) { /* cache cheio: segue sem */ }
             aoReceber(lista);
         }
     } catch (erro) {

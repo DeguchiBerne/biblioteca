@@ -1,6 +1,12 @@
 function doGet(e) {
   try {
-    return criarRespostaCORS(listarObras(abaPrincipal()));
+    // Público: sem custo nem observação. A lista completa só sai pelo doPost, com senha
+    return criarRespostaCORS(listarObras(abaPrincipal()).map(function(obra) {
+      Object.keys(obra).forEach(function(campo) {
+        if (["custo", "observacao"].indexOf(normalizarTexto(campo)) >= 0) delete obra[campo];
+      });
+      return obra;
+    }));
   } catch (erro) {
     return criarRespostaCORS({ erro: erro.toString() });
   }

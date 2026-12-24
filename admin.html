@@ -675,9 +675,16 @@
                 renderizarQualidade(colecao);
                 gerarPaineisFiltros(colecao);
                 aplicarFiltros();
-                }, usarCache);
+                }, usarCache, true);
             } catch (error) {
-                document.getElementById('loading').innerText = 'Erro ao carregar dados do acervo.';
+                const aviso = document.getElementById('loading');
+                aviso.innerText = error.message + ' ';
+                const botao = document.createElement('button');
+                botao.type = 'button';
+                botao.className = 'px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded font-semibold text-xs';
+                botao.innerText = 'Tentar de novo';
+                botao.onclick = () => { aviso.innerText = 'Carregando...'; carregarDados(); };
+                aviso.append(botao);
                 console.error(error);
             }
         }

@@ -46,14 +46,14 @@ Sem isso, a classe nova não terá efeito. A configuração está em `tailwind.c
 ## Backend
 
 - A URL do Apps Script fica em `API_URL`, no `common.js`.
-- `GET` devolve a lista de obras. `POST` grava, exclui ou altera em lote e exige a senha de administrador, que é validada no servidor (não está neste repositório).
+- `GET` devolve a lista pública, sem `CUSTO` nem `OBSERVACAO`. `POST` devolve a lista completa (é a que o painel usa), grava, exclui ou altera em lote e exige a senha de administrador, que é validada no servidor (não está neste repositório).
 - O código fica em `appscript/`, menos o `Imagens.gs` (upload de capas), que só existe no editor. Editar aqui **não** publica: cole no editor do Apps Script e use Implantar > Gerenciar implantações > editar > Nova versão (mantém a mesma URL).
 - Testes: `node appscript/testes.js`.
 - **Voltar atrás:** na mesma tela, escolha uma versão anterior. A 41 é a original, de antes das mudanças de dezembro de 2026.
 - `CUSTO` é o total pago pela obra ou coleção, não o preço por volume.
-- A última resposta é guardada em `localStorage` (`acervoCache`) para a estante abrir rápido.
+- A última resposta é guardada em `localStorage` (`acervoCache`) para a estante abrir rápido. A do painel, com custos, fica só na aba (`sessionStorage`).
 
 ## Pontos de atenção
 
 - Editar, excluir e alterar em lote enviam o registro original completo, e o servidor só grava se ele ainda for igual ao da planilha. Assim, edições com o mesmo título não se confundem.
-- A API pública devolve todos os campos, inclusive custo e observações.
+- Coluna nova na planilha aparece na lista pública. Se for particular, acrescente o nome em `doGet`, no `Codigo.gs`.
