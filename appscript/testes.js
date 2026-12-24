@@ -35,14 +35,23 @@ function montar() {
     });
     for (const f of ['Codigo', 'Planilha', 'Lixeira', 'Calculos']) vm.runInContext(fs.readFileSync(path.join(__dirname, f + '.gs'), 'utf8'), ctx);
     const post = (d, senha = 'teste') => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ senha, ...d }) } }).t);
-    const listar = () => JSON.parse(ctx.doGet().t);
-    return { abas, ctx, post, listar };
+    const listar = () => post({ acao: 'listar' }).dados;
+    const publica = () => JSON.parse(ctx.doGet().t);
+    return { abas, ctx, post, listar, publica };
 }
 
 let t = montar();
 assert.equal(t.post({ acao: 'listar' }, 'errada').sucesso, false);
 assert.equal(t.post({ acao: 'listar' }, null).sucesso, false);
 assert.equal(t.post({ acao: 'listar' }).dados.length, 3);
+assert.equal(t.listar()[0].CUSTO, 10);
+
+// Lista pública: todas as obras, sem custo nem observação (com ou sem acento no cabeçalho)
+assert.deepEqual(Object.keys(t.publica()[0]), CAB.filter(c => !['CUSTO', 'OBSERVACAO'].includes(c)));
+assert.equal(t.publica().length, 3);
+t.abas.biblioteca.l[0][9] = ' Observação';
+assert.equal('Observação' in t.publica()[0], false);
+t = montar();
 
 // Editar a segunda edição não toca na primeira e mantém capa e colunas desconhecidas
 let o = t.listar()[1];
@@ -52,8 +61,7 @@ assert.deepEqual([t.listar()[1].ADQUIRIDO, t.listar()[1].PORCENTAGEM, t.listar()
 // O mesmo registro, agora desatualizado, é recusado
 assert.equal(t.post({ original: o, titulo: 'Batman' }).sucesso, false);
 // Registro sem o custo (lista pública) é recusado em vez de apagar o custo
-const { CUSTO, ...semCusto } = t.listar()[2];
-assert.equal(t.post({ original: semCusto, titulo: 'Groo' }).sucesso, false);
+assert.equal(t.post({ original: t.publica()[2], titulo: 'Groo' }).sucesso, false);
 
 // Obra nova com título repetido é criada, não sobrescreve
 assert.equal(t.post({ tituloOriginal: '', titulo: 'Batman', ano: 2020 }).sucesso, true);
