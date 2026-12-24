@@ -607,6 +607,7 @@
 
             for (let [chave, valor] of Object.entries(item)) {
                 if (['titulo', 'formato', 'custo', 'capa', 'codigo'].includes(chave)) continue;
+                if (/^#(NAME\?|N\/A|REF!|VALUE!|DIV\/0!|NUM!|NULL!|ERROR!)$/.test(valor)) continue; // erro de fórmula da planilha
                 if (valor !== undefined && valor !== null && valor !== '') {
                     let nomeChave = chave.replace(/_/g, ' ').toUpperCase();
                     paginaDireita += `
