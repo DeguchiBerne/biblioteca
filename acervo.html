@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="icon-192.png?v=2">
     <script src="common.js"></script>
     <script src="salas.js"></script>
+    <script src="recortes.js"></script>
     <script src="colecoes.js"></script>
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="tailwind.css">
@@ -331,7 +332,7 @@
                     const capas = obras.filter(o => temCapa(o) && !ehErotico(o));
                     const tres = [0, 1, 2].map(i => capas[Math.floor(i * capas.length / 3)]).filter((o, i, a) => o && a.indexOf(o) === i);
                     return `<button type="button" onclick="entrarNaSala('${sala.id}')" class="card-sala painel ${sala.id === 'livros' ? 'tema-biblioteca' : ''} shrink-0 w-36 lg:w-auto p-3 text-center transition">
-                        <span class="flex justify-center h-24 mb-2">${tres.map((o, i) => `<img src="${esc(miniatura(o.capa))}" alt="" loading="lazy" class="w-14 h-20 object-cover rounded shadow border border-black/50" style="margin-left:${i ? -22 : 0}px; transform:rotate(${(i - 1) * 7}deg)">`).join('')}</span>
+                        <span class="flex justify-center h-24 mb-2">${tres.map((o, i) => `<img src="${esc(miniatura(o.capa))}" alt="" loading="lazy" class="h-20 w-auto rounded shadow border border-black/50" style="margin-left:${i ? -22 : 0}px; transform:rotate(${(i - 1) * 7}deg)">`).join('')}</span>
                         <span class="block text-xs font-bold text-slate-100">${esc(sala.nome)}</span>
                         <span class="block text-[11px] text-slate-300">${obras.length} obras</span>
                     </button>`;
@@ -456,6 +457,45 @@
         const ehBox = item => Boolean(item.volumes) || edicoesDe(item) >= minimoBox;
         const seloEdicoes = qtd => qtd > 1 ? `<span class="selo-edicoes">${qtd} edições</span>` : '';
 
+        // Proporção (largura / altura) de cada capa, medida quando a imagem carrega e guardada para a próxima visita
+        let proporcoes = {};
+        try { proporcoes = JSON.parse(localStorage.getItem('proporcoesCapas')) || {}; } catch (e) { /* sem cache: mede de novo */ }
+        const recorteDe = item => RECORTES[item.capa] || [0, 0, 0, 0];
+        function proporcaoDe(item) {
+            const p = temCapa(item) && proporcoes[miniatura(item.capa)];
+            if (!p) return 0.66;
+            const [e, t, d, b] = recorteDe(item);
+            return p * (1 - e - d) / (1 - t - b);
+        }
+        // Amplia a imagem até a faixa branca ficar fora da moldura
+        const ampliacao = ([e, t, d, b]) => [100 / (1 - e - d), 100 / (1 - t - b)];
+        function estiloRecorte(r) {
+            const [l, a] = ampliacao(r);
+            return `width:${l}%;height:${a}%;left:${-r[0] * l}%;top:${-r[1] * a}%`;
+        }
+        function medirCapa(item, img, ajustar) {
+            const url = miniatura(item.capa);
+            const p = Math.round(img.naturalWidth / img.naturalHeight * 100) / 100;
+            if (!p || proporcoes[url] === p) return;
+            proporcoes[url] = p;
+            ajustar();
+            clearTimeout(esperaArrumar);
+            esperaArrumar = setTimeout(() => {
+                try { localStorage.setItem('proporcoesCapas', JSON.stringify(proporcoes)); } catch (e) { /* cache cheio: segue sem */ }
+                arrumarPrateleiras();
+            }, 150);
+        }
+
+        // Tamanho em pé na prateleira: o formato dá a altura e a capa dá a largura
+        function tamanhoDe(item) {
+            const p = proporcaoDe(item);
+            const altura = ehLivro(item) ? 152 + (String(item.titulo).length % 10) * 4 // a planilha não tem a altura do livro
+                : normalizar(item.formato) === 'formatinho' ? 142
+                : p > 0.72 ? 186 : 174; // capa mais quadrada é magazine, maior que o americano
+            const largura = Math.min(altura * p, 200); // capa deitada
+            return { altura: Math.round(largura / p), largura: Math.round(largura) };
+        }
+
         // Obra em pé, de lombada. Coleção grande vira box.
         function criarLombada(item, i) {
             const qtd = edicoesDe(item);
@@ -470,10 +510,25 @@
             lombada.className = `lombada ${box ? 'lombada-box' : livro ? 'lombada-livro' : 'lombada-gibi'} ${comArte ? 'com-capa' : ''}`;
             lombada.style.backgroundColor = cor;
             if (comArte) lombada.style.setProperty('--capa', fundoCapa(item.capa));
-            const altura = box ? 178 : livro ? 152 + (seed % 10) * 4 : normalizar(item.formato) === 'formatinho' ? 142 : 172 + (seed % 3) * 2;
-            const largura = box ? 126 : livro ? 32 + (seed % 5) * 3 : Math.min(26 + (qtd - 1) * 5, 70);
-            lombada.style.height = altura + 'px';
-            lombada.style.width = largura + 'px';
+            if (comArte && box) {
+                const r = recorteDe(item), [e, t, d, b] = r;
+                lombada.style.setProperty('--tamanho', ampliacao(r).map(n => n + '%').join(' '));
+                lombada.style.setProperty('--posicao', `${100 * e / (e + d || 1)}% ${100 * t / (t + b || 1)}%`);
+            }
+            const obra = { el: lombada };
+            const ajustar = () => {
+                const t = tamanhoDe(item);
+                const largura = box ? t.largura + 15 : livro ? 32 + (seed % 5) * 3 : Math.min(26 + (qtd - 1) * 5, 70); // 15 e 6: bordas do box
+                lombada.style.height = t.altura + (box ? 6 : 0) + 'px';
+                lombada.style.width = largura + 'px';
+                obra.largura = largura + (box ? 6 : 0);
+            };
+            ajustar();
+            if (comArte) {
+                const img = new Image();
+                img.onload = () => medirCapa(item, img, ajustar);
+                img.src = miniatura(item.capa);
+            }
 
             tornarClicavel(lombada, qtd > 1 ? `${box ? 'Box ' : ''}${item.titulo}, ${qtd} edições` : String(item.titulo));
             lombada.addEventListener('click', async () => {
@@ -487,37 +542,50 @@
                 ? `${seloEdicoes(qtd)}<span class="box-titulo">${esc(item.titulo)}</span>`
                 : `<span class="lombada-titulo" style="font-family:${fonte}">${esc(item.titulo)}</span>${volumes && volumes.length < 5 ? `<span class="lombada-numero">${esc(volumes)}</span>` : ''}`;
             lombada.title = item.titulo;
-            return { el: lombada, largura };
+            return obra;
         }
 
         // Obra de frente, com etiqueta na borda da prateleira
-        function criarCapa(item, i, largura) {
+        function criarCapa(item, i) {
             const qtd = edicoesDe(item);
             const cor = corDaLombada(i * 149 + 31, item);
             const capa = document.createElement('button');
             capa.type = 'button';
             capa.className = 'exposta';
-            capa.style.width = largura + 'px';
             capa.setAttribute('aria-label', qtd > 1 ? `${item.titulo}, ${qtd} edições` : String(item.titulo));
             capa.title = item.titulo;
             const soTitulo = `<span class="exposta-titulo" style="background-color:${cor}">${esc(item.titulo)}</span>`;
             capa.innerHTML = `<span class="exposta-frente ${ehBox(item) ? 'exposta-box' : qtd > 1 ? 'exposta-pilha' : ''}">${temCapa(item)
-                ? `<img src="${esc(miniatura(item.capa))}" alt="" loading="lazy"><span class="selo-origem ${ehFotoReal(item.capa) ? 'selo-real' : ''}">${ehFotoReal(item.capa) ? 'foto real' : 'internet'}</span>`
+                ? `<img src="${esc(miniatura(item.capa))}" alt="" loading="lazy" style="${estiloRecorte(recorteDe(item))}"><span class="selo-origem ${ehFotoReal(item.capa) ? 'selo-real' : ''}">${ehFotoReal(item.capa) ? 'foto real' : 'internet'}</span>`
                 : soTitulo}${seloEdicoes(qtd)}</span><span class="etiqueta">${esc(item.titulo)}</span>`;
             capa.querySelector('img')?.addEventListener('error', e => { // imagem fora do ar
                 e.target.nextElementSibling.remove();
                 e.target.outerHTML = soTitulo;
             });
+            const obra = { el: capa };
+            const ajustar = () => {
+                const t = tamanhoDe(item), escala = innerWidth < 640 ? 0.66 : 1; // no celular cabem 3 por prateleira
+                capa.style.width = (obra.largura = Math.round(t.largura * escala) + 12) + 'px'; // 12: respiro entre as capas
+                capa.firstChild.style.height = Math.round(t.altura * escala) + 'px';
+            };
+            ajustar();
+            capa.querySelector('img')?.addEventListener('load', e => medirCapa(item, e.target, ajustar));
             capa.addEventListener('click', () => abrirModalLivro(item, item.capa, cor));
-            return { el: capa, largura };
+            return obra;
+        }
+
+        let obrasNaEstante = [], esperaArrumar = 0;
+        function renderizarPrateleiras(dados) {
+            obrasNaEstante = dados.map(verAtual() === 'capas' ? criarCapa : criarLombada);
+            arrumarPrateleiras();
         }
 
         // Enche cada prateleira até a largura dela acabar e passa para a próxima
-        function renderizarPrateleiras(dados) {
+        function arrumarPrateleiras() {
             const movel = document.getElementById('prateleirasWrapper');
             const util = Math.floor(movel.clientWidth * 0.85); // o resto são as colunas laterais da imagem
             const deFrente = verAtual() === 'capas';
-            const larguraCapa = Math.floor(util / Math.max(2, Math.floor(util / (util < 500 ? 88 : 116))));
+            const focado = movel.contains(document.activeElement) ? document.activeElement : null;
             const prateleiras = [];
             let atual = null, livre = 0;
             const nova = () => {
@@ -526,20 +594,23 @@
                 prateleiras.push(atual);
                 livre = util;
             };
-            // O último livro da fileira se apoia nos outros quando sobra espaço
-            const inclinar = () => { if (!deFrente && livre > 60 && atual.children.length > 3 && atual.lastChild.matches('.lombada-livro, .lombada-gibi')) atual.lastChild.classList.add('inclinada'); };
 
             nova();
-            dados.forEach((item, i) => {
-                const obra = deFrente ? criarCapa(item, i, larguraCapa) : criarLombada(item, i);
-                if (obra.largura > livre) nova();
+            obrasNaEstante.forEach(obra => {
+                obra.el.classList.remove('inclinada');
+                if (obra.largura > livre && atual.children.length) {
+                    atual.classList.add('prateleira-cheia');
+                    nova();
+                }
                 atual.appendChild(obra.el);
                 livre -= obra.largura;
             });
-            inclinar();
-            if (!dados.length) atual.innerHTML = '<p class="prateleira-vazia">Nenhuma obra nesta estante.</p>';
+            // O último livro da fileira se apoia nos outros quando sobra espaço
+            if (!deFrente && livre > 60 && atual.children.length > 3 && atual.lastChild.matches('.lombada-livro, .lombada-gibi')) atual.lastChild.classList.add('inclinada');
+            if (!obrasNaEstante.length) atual.innerHTML = '<p class="prateleira-vazia">Nenhuma obra nesta estante.</p>';
             if (prateleiras.length < 2) nova(); // o móvel tem pelo menos duas prateleiras
             movel.replaceChildren(...prateleiras);
+            focado?.focus({ preventScroll: true });
         }
 
         let larguraDaTela = innerWidth;
@@ -571,7 +642,7 @@
             album.innerHTML = htmlAlbum(itemAberto);
             album.querySelectorAll('[data-foto]').forEach(b => b.addEventListener('click', () => {
                 const url = b.dataset.foto;
-                conteudo.querySelector('.capa-abrindo').innerHTML = `${seloCapa(url)}<img src="${esc(url)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-lg border border-black/50" alt="${esc(b.getAttribute('aria-label').replace('Ver a', 'Capa da'))}">`;
+                conteudo.querySelector('.capa-abrindo').innerHTML = `${seloCapa(url)}<img src="${esc(url)}" class="capa-inteira rounded shadow-lg border border-black/50" alt="${esc(b.getAttribute('aria-label').replace('Ver a', 'Capa da'))}">`;
                 conteudo.scrollTo({ top: 0, behavior: 'smooth' });
             }));
         }
@@ -602,7 +673,7 @@
                 <div id="volumesColecao" class="volumes-colecao"></div>
                 <button type="button" onclick="compartilhar(this)" class="botao botao-destaque mt-5">Compartilhar esta coleção</button>
             </section>`;
-            document.getElementById('volumesColecao').append(...box.volumes.map((o, i) => criarCapa(o, i, 116).el));
+            document.getElementById('volumesColecao').append(...box.volumes.map((o, i) => criarCapa(o, i).el));
             conteudo.scrollTop = 0;
             modal.classList.remove('hidden');
         }
@@ -632,7 +703,7 @@
             let paginaEsquerda = `
                 <div class="detalhe-fundo p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner">
                     <div class="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none"></div>
-                    <div class="relative capa-abrindo">${seloCapa(capaUrl)}<img src="${esc(imagemExibida)}" class="w-48 h-72 sm:w-56 sm:h-80 object-cover rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra"></div>
+                    <div class="relative capa-abrindo">${seloCapa(capaUrl)}<img src="${esc(imagemExibida)}" class="capa-inteira rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra"></div>
                     <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.formato || 'Acervo')}</span>
                     <button type="button" onclick="compartilhar(this)" class="botao botao-destaque relative mt-3">Compartilhar esta obra</button>
                     ${colecaoAberta ? `<button type="button" id="btnVoltarColecao" onclick="voltarColecao()" class="botao relative mt-3">&larr; Voltar para ${esc(colecaoAberta.titulo)}</button>` : ''}

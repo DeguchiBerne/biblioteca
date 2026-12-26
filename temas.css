@@ -234,7 +234,7 @@ button.painel:hover { filter: brightness(1.25); }
     background-image: none;
     box-shadow: inset 0 0 0 2px var(--titulo), 5px 0 8px rgba(0, 0, 0, 0.6), 0 5px 5px -1px #000;
 }
-.lombada-box.com-capa { background-image: linear-gradient(110deg, rgba(255, 255, 255, 0.28), transparent 35%), linear-gradient(transparent 50%, rgba(0, 0, 0, 0.8)), var(--capa); background-size: cover; background-position: center, center, center top; }
+.lombada-box.com-capa { background-image: linear-gradient(110deg, rgba(255, 255, 255, 0.28), transparent 35%), linear-gradient(transparent 50%, rgba(0, 0, 0, 0.8)), var(--capa); background-size: 100% 100%, 100% 100%, var(--tamanho); background-position: 0 0, 0 0, var(--posicao); }
 .box-titulo {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -250,10 +250,11 @@ button.painel:hover { filter: brightness(1.25); }
 .selo-edicoes { align-self: flex-end; background: var(--destaque); color: var(--destaque-texto); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 3px; }
 
 /* Obras de frente */
-.exposta { position: relative; flex: none; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 5px; }
-.exposta-frente { position: relative; display: block; width: 100%; max-width: 116px; height: 168px; background: #111; box-shadow: 0 6px 6px -2px #000, 4px 2px 8px rgba(0, 0, 0, 0.65); transition: translate 0.2s ease; }
+.exposta { position: relative; flex: none; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 6px; }
+.prateleira-capas.prateleira-cheia { justify-content: space-between; }
+.exposta-frente { position: relative; overflow: hidden; display: block; width: 100%; background: #111; box-shadow: 0 6px 6px -2px #000, 4px 2px 8px rgba(0, 0, 0, 0.65); transition: translate 0.2s ease; }
 .exposta:hover .exposta-frente, .exposta:focus-visible .exposta-frente { translate: 0 -10px; }
-.exposta-frente img { width: 100%; height: 100%; object-fit: cover; }
+.exposta-frente img { position: absolute; max-width: none; object-fit: fill; }
 .exposta-frente::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.22) 5%, transparent 12%, transparent 60%, rgba(255, 255, 255, 0.12) 75%, transparent); }
 .exposta-titulo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 8px; overflow: hidden; font-family: var(--fonte-titulo); font-size: 14px; line-height: 1.2; color: #fff; text-align: center; text-shadow: 0 1px 3px #000; }
 .exposta-pilha { box-shadow: 2px -2px 0 #e9e4d6, 3px -3px 0 #555, 5px -5px 0 #e9e4d6, 6px -6px 0 #555, 0 6px 6px -2px #000; }
@@ -282,8 +283,12 @@ button.painel:hover { filter: brightness(1.25); }
 /* Álbum da coleção (site e painel) */
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
 .album-espaco { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border: 2px dashed rgba(255, 255, 255, 0.45); border-radius: 4px; background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 1.25rem; font-weight: 800; }
-.album-espaco img { width: 100%; height: 100%; object-fit: cover; }
-.album-espaco:has(img) { border: 1px solid #000; }
+.album-espaco img { width: 100%; height: 100%; object-fit: contain; }
+.album-espaco:has(img) { border: 0; }
+
+/* Capa aberta: inteira, no formato dela, com a faixa de origem acima */
+.capa-inteira { display: block; width: auto; height: auto; max-width: min(72vw, 288px); max-height: 380px; }
+.capa-abrindo > span { position: static; display: block; contain: inline-size; }
 .album-numero { position: absolute; bottom: 0; right: 0; background: var(--destaque); color: var(--destaque-texto); font-size: 0.75rem; padding: 0 6px; }
 
 /* Entrada: duas portas */
@@ -353,4 +358,4 @@ button.painel:hover { filter: brightness(1.25); }
 .mostra-colecao .dobra-livro { display: none; }
 /* Aqui o título inteiro aparece: é ele que diferencia os volumes */
 .volumes-colecao .exposta { height: auto; flex-direction: column; justify-content: flex-start; align-items: center; }
-.volumes-colecao .etiqueta { position: static; margin-top: 8px; max-width: 116px; white-space: normal; }
+.volumes-colecao .etiqueta { position: static; margin-top: 8px; max-width: 100%; white-space: normal; }
